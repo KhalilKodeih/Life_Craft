@@ -1,0 +1,260 @@
+LIFECRAFT PROJECT SCHEME
+========================
+
+1. PROJECT OVERVIEW
+-------------------
+
+LifeCraft is a Flutter application organized into shared navigation, theme,
+localization, and feature layers. The app currently provides Home, Tasks,
+Growth, Calendar, and Documents screens.
+
+App title                LifeCraft
+Dart package             flutter_application_1
+Version and build        0.1.0+1
+Dart SDK constraint      ^3.13.7
+Supported projects       Android, iOS, and web
+Localization             English and Arabic through slang
+
+Primary dependencies
+- flutter: Flutter SDK
+- flutter_localizations: Flutter SDK
+- slang: ^4.19.2
+- slang_flutter: ^4.19.0
+
+Development dependencies
+- flutter_test: Flutter SDK
+- flutter_lints: ^6.0.0
+
+2. DIRECTORY MAP
+----------------
+
+flutter_application_1/
+|-- lib/
+|   |-- main.dart
+|   |-- i18n/
+|   |   |-- strings.g.dart
+|   |   |-- strings_en.g.dart
+|   |   |-- strings_ar.g.dart
+|   |   |-- strings.i18n.json
+|   |   `-- strings_ar.i18n.json
+|   |-- navigation/
+|   |   |-- main_navigation.dart
+|   |   `-- app_bottom_navigation_bar.dart
+|   |-- screens/
+|   |   |-- home/
+|   |   |   |-- home_screen.dart
+|   |   |   `-- widgets/
+|   |   |       |-- home_quick_actions.dart
+|   |   |       `-- theme_switcher.dart
+|   |   |-- tasks/
+|   |   |   |-- tasks_screen.dart
+|   |   |   |-- models/
+|   |   |   |   `-- task_model.dart
+|   |   |   `-- widgets/
+|   |   |       |-- tasks_header.dart
+|   |   |       |-- task_search_field.dart
+|   |   |       |-- task_filters.dart
+|   |   |       |-- task_card.dart
+|   |   |       |-- add_task_button.dart
+|   |   |       `-- add_task_sheet.dart
+|   |   |-- growth/
+|   |   |   `-- growth_screen.dart
+|   |   |-- calendar/
+|   |   |   `-- calendar_screen.dart
+|   |   `-- documents/
+|   |       `-- documents_screen.dart
+|   `-- theme/
+|       |-- app_colors.dart
+|       |-- app_theme.dart
+|       `-- theme_controller.dart
+|-- android/
+|-- ios/
+|-- web/
+|-- pubspec.yaml
+|-- pubspec.lock
+|-- analysis_options.yaml
+|-- README.md
+`-- PROJECT_SCHEME.txt
+
+3. APPLICATION STARTUP
+----------------------
+
+main() is asynchronous:
+
+1. WidgetsFlutterBinding.ensureInitialized() initializes the Flutter binding.
+2. LocaleSettings.setLocale(AppLocale.ar) selects Arabic before runApp.
+3. TranslationProvider wraps LifeCraftApp and supplies localization state.
+4. LifeCraftApp creates ThemeController and MaterialApp.
+
+The app applies AppTheme.light and AppTheme.dark and uses
+ThemeController.themeMode, which defaults to ThemeMode.system.
+
+Startup flow:
+
+main()
+  -> WidgetsFlutterBinding.ensureInitialized()
+  -> LocaleSettings.setLocale(AppLocale.ar)
+  -> runApp(TranslationProvider -> LifeCraftApp)
+  -> MaterialApp
+  -> MainNavigation
+
+4. NAVIGATION
+-------------
+
+MainNavigation owns the active tab index and rebuilds the selected page.
+Only the page at the selected index is mounted in the Scaffold body.
+The bottom navigation sends a destination index to the shared _selectTab
+method.
+
+Index   Destination   Page
+-----   -----------   ----------------
+0       Home          HomePage
+1       Tasks         TasksPage
+2       Growth        GrowthPage
+3       Calendar      CalendarPage
+4       Documents     DocumentsPage
+
+Home quick actions reuse the navigation callback:
+
+- Task opens the Tasks tab.
+- Goal opens the Growth tab.
+- Doc opens the Documents tab.
+
+Leaving and returning to Tasks creates its StatefulWidget again. The Tasks
+screen starts with Today status and All priority.
+
+5. LOCALIZATION
+---------------
+
+Localization source files are in lib/i18n/.
+
+- strings.i18n.json contains the English home greetings.
+- strings_ar.i18n.json contains the Arabic home greetings.
+- strings.g.dart, strings_en.g.dart, and strings_ar.g.dart are generated
+  by slang and should not be edited manually.
+
+Supported locale enum values:
+
+- AppLocale.en
+- AppLocale.ar
+
+Arabic is the startup locale. HomePage provides a language popup menu that
+uses LocaleSettings.currentLocale and calls LocaleSettings.setLocale(locale)
+when the user chooses English or Arabic.
+
+Translated home keys:
+
+- home.goodMorning
+- home.goodAfternoon
+- home.goodEvening
+
+The greetings are selected from the device clock:
+
+- 05:00-11:59: morning
+- 12:00-16:59: afternoon
+- 17:00-04:59: evening
+
+Regenerate translations from the project root with:
+
+dart run slang
+
+6. SCREEN RESPONSIBILITIES
+--------------------------
+
+HOME | lib/screens/home/
+
+- home_screen.dart defines HomePage.
+- It receives onNavigate and ThemeController.
+- It optionally receives an optional userName value.
+- It builds the LifeCraft title, greeting, theme switcher, language menu,
+  subtitle, and quick action buttons.
+- No fixed user name is passed by MainNavigation, so the greeting currently
+  omits the user name.
+- theme_switcher.dart provides a popup menu for Light, Dark, and System
+  ThemeMode values.
+- home_quick_actions.dart builds the Task, Goal, and Doc shortcuts.
+
+TASKS | lib/screens/tasks/
+
+- tasks_screen.dart owns TasksPage and two selected filter values.
+- It lays out the task header, search field, filters, add button, and sample
+  task cards.
+- It opens AddTaskSheet and can show the returned task title in a SnackBar.
+- tasks_header.dart displays LifeCraft branding, an avatar, and a placeholder
+  notification button.
+- task_search_field.dart displays controlled UI for search text.
+- task_filters.dart defines status and priority filter widgets.
+- task_card.dart renders a task and reports completion toggles through a
+  callback.
+- add_task_button.dart delegates the Add Task press to TasksPage.
+- add_task_sheet.dart owns the modal form and temporary input.
+
+GROWTH | lib/screens/growth/growth_screen.dart
+
+Displays the current Growth placeholder.
+
+CALENDAR | lib/screens/calendar/calendar_screen.dart
+
+Displays the current Calendar placeholder.
+
+DOCUMENTS | lib/screens/documents/documents_screen.dart
+
+Displays the current Documents placeholder.
+
+7. TASK MODEL AND ADD TASK FLOW
+-------------------------------
+
+Task model fields:
+
+Field          Dart type   Purpose or default
+-------------  ----------  ------------------------------------------
+id             String      Required identifier
+title          String      Required title
+priority       String      Required priority label
+category       String      Required category label
+dueDate        DateTime    Required due date
+dueTime        TimeOfDay?  Optional time, defaults to null
+reminder       bool        Defaults to true
+isCompleted    bool        Mutable completion flag, defaults to false
+
+Add Task flow:
+
+1. Tap Add Task on TasksPage.
+2. Enter a title and choose priority, category, due date, and due time.
+3. The form defaults to Medium priority and Work category.
+4. The date and time initially use the device's current date and time.
+5. The reminder switch starts enabled and displays "Notify 15 min prior."
+6. Submit validates that the title is not empty or whitespace-only.
+7. A valid title is trimmed and returned to TasksPage.
+8. TasksPage closes the sheet and displays a confirmation SnackBar.
+
+The save flow currently ends at confirmation. It does not persist tasks,
+render a new TaskCard from the returned fields, schedule reminders, or connect
+to backend storage. Search and filter UI selections are currently local
+presentation state.
+
+8. THEMING
+----------
+
+- app_colors.dart defines shared colors, including brand indigo #4338CA.
+- app_theme.dart defines AppTheme.light and AppTheme.dark from Material 3
+  seed color schemes.
+- theme_controller.dart extends ChangeNotifier and stores the active
+  ThemeMode.
+- setThemeMode() ignores unchanged values and notifies listeners after a
+  valid mode change.
+- ThemeController defaults to ThemeMode.system.
+- LifeCraftApp rebuilds when ThemeController changes.
+- ThemeSwitcher exposes Light, Dark, and System choices.
+- Home and Tasks read the active ColorScheme for surfaces and text.
+
+9. DEVELOPMENT
+--------------
+
+Run commands from the project root.
+
+flutter pub get       Resolve dependencies
+flutter devices       List available run targets
+flutter run           Launch on an available target
+flutter analyze       Run static analysis
+dart run slang        Regenerate localization generated Dart files

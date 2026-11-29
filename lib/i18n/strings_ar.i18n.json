@@ -1,0 +1,68 @@
+{
+  "home": {
+    "readyForToday": "هل أنت مستعد لليوم؟",
+    "goodMorning": "صباح الخير",
+    "goodAfternoon": "طاب مساؤك",
+    "goodEvening": "مساء الخير",
+    "quickActions": {
+      "task": "مهمة",
+      "goal": "هدف",
+      "document": "مستند"
+    }
+  },
+  "navigation": {
+    "home": "الرئيسية",
+    "tasks": "المهام",
+    "growth": "التطور",
+    "calendar": "التقويم",
+    "documents": "المستندات"
+  },
+  "theme": {
+    "light": "فاتح",
+    "dark": "داكن",
+    "system": "النظام",
+    "changeTheme": "تغيير المظهر"
+  },
+  "language": {
+    "changeLanguage": "تغيير اللغة"
+  },
+  "tasks": {
+    "addTask": "إضافة مهمة",
+    "addNewTask": "إضافة مهمة جديدة",
+    "taskTitle": "عنوان المهمة",
+    "taskTitleHint": "أدخل عنوان المهمة...",
+    "taskTitleRequired": "يرجى إدخال عنوان المهمة",
+    "searchHint": "ابحث عن المهام بالعنوان أو الوسم...",
+    "myTasks": "مهامي",
+    "taskSaved": "تم حفظ المهمة \"$title\" بنجاح!",
+    "priority": "الأولوية",
+    "priorities": {
+      "low": "منخفضة",
+      "medium": "متوسطة",
+      "high": "عالية"
+    },
+    "category": "الفئة / الوسوم",
+    "categories": {
+      "work": "العمل",
+      "study": "الدراسة",
+      "health": "الصحة",
+      "personal": "شخصي",
+      "other": "أخرى"
+    },
+    "dueDate": "تاريخ الاستحقاق",
+    "dueTime": "وقت الاستحقاق",
+    "localReminder": "تذكير محلي دون إنترنت",
+    "reminderDescription": "إشعار قبل 15 دقيقة",
+    "saveTask": "حفظ المهمة",
+    "close": "إغلاق",
+    "filters": {
+      "today": "اليوم",
+      "all": "الكل",
+      "upcoming": "القادمة",
+      "completed": "المكتملة",
+      "highPriority": "أولوية عالية",
+      "mediumPriority": "أولوية متوسطة",
+      "lowPriority": "أولوية منخفضة"
+    }
+  }
+}

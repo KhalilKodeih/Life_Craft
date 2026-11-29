@@ -1,0 +1,68 @@
+{
+  "home": {
+    "readyForToday": "Ready for today?",
+    "goodMorning": "Good morning",
+    "goodAfternoon": "Good afternoon",
+    "goodEvening": "Good evening",
+    "quickActions": {
+      "task": "Task",
+      "goal": "Goal",
+      "document": "Doc"
+    }
+  },
+  "navigation": {
+    "home": "Home",
+    "tasks": "Tasks",
+    "growth": "Growth",
+    "calendar": "Calendar",
+    "documents": "Documents"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "changeTheme": "Change theme"
+  },
+  "language": {
+    "changeLanguage": "Change language"
+  },
+  "tasks": {
+    "addTask": "Add Task",
+    "addNewTask": "Add New Task",
+    "taskTitle": "Task Title",
+    "taskTitleHint": "Enter task title...",
+    "taskTitleRequired": "Please enter a task title",
+    "searchHint": "Search tasks by title or tag...",
+    "myTasks": "My Tasks",
+    "taskSaved": "Task \"$title\" saved successfully!",
+    "priority": "Priority",
+    "priorities": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "category": "Category / Tags",
+    "categories": {
+      "work": "Work",
+      "study": "Study",
+      "health": "Health",
+      "personal": "Personal",
+      "other": "Other"
+    },
+    "dueDate": "Due Date",
+    "dueTime": "Due Time",
+    "localReminder": "Local Offline Reminder",
+    "reminderDescription": "Notify 15 min prior",
+    "saveTask": "Save Task",
+    "close": "Close",
+    "filters": {
+      "today": "Today",
+      "all": "All",
+      "upcoming": "Upcoming",
+      "completed": "Completed",
+      "highPriority": "High Priority",
+      "mediumPriority": "Medium Priority",
+      "lowPriority": "Low Priority"
+    }
+  }
+}
