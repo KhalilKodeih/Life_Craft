@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 class Task {
   final String id;
   final String title;
+  final String? description;
   final String priority;
   final String category;
   final DateTime dueDate;
@@ -13,6 +14,7 @@ class Task {
   Task({
     required this.id,
     required this.title,
+    this.description,
     required this.priority,
     required this.category,
     required this.dueDate,
@@ -26,6 +28,7 @@ class Task {
     return {
       'id': id,
       'title': title,
+      'description': description,
       'priority': priority,
       'category': category,
       'dueDate': dueDate.toIso8601String(),
@@ -36,6 +39,19 @@ class Task {
       'reminder': reminder,
       'isCompleted': isCompleted,
     };
+  }
+
+  // Convert database datetime into a Dart DateTime.
+  static DateTime _parseDueDate(dynamic value) {
+    if (value is DateTime) {
+      return value;
+    }
+
+    if (value is String) {
+      return DateTime.parse(value);
+    }
+
+    throw FormatException('Unsupported dueDate value: $value');
   }
 
   // Convert database data into a Task object.
@@ -55,9 +71,10 @@ class Task {
     return Task(
       id: map['id'] as String,
       title: map['title'] as String,
+      description: map['description'] as String?,
       priority: map['priority'] as String,
       category: map['category'] as String,
-      dueDate: DateTime.parse(map['dueDate'] as String),
+      dueDate: _parseDueDate(map['dueDate']),
       dueTime: parsedTime,
       reminder: map['reminder'] as bool,
       isCompleted: map['isCompleted'] as bool,

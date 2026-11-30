@@ -13,13 +13,15 @@ const taskSchema = TableSchema(
       minLength: 1,
     ),
 
+    FieldSchema(name: 'description', type: DataType.text, nullable: true),
+
     FieldSchema(name: 'priority', type: DataType.text, nullable: false),
 
     FieldSchema(name: 'category', type: DataType.text, nullable: false),
 
     FieldSchema(
       name: 'dueDate',
-      type: DataType.text,
+      type: DataType.datetime,
       nullable: false,
       createIndex: true,
     ),
