@@ -68,6 +68,30 @@ class Translations$home$en {
 	/// en: 'Good evening'
 	String get goodEvening => 'Good evening';
 
+	/// en: 'Today's tasks'
+	String get todayTasks => 'Today\'s tasks';
+
+	/// en: 'Completed'
+	String get completed => 'Completed';
+
+	/// en: 'Pending'
+	String get pending => 'Pending';
+
+	/// en: 'Daily progress'
+	String get dailyProgress => 'Daily progress';
+
+	/// en: '$completed of $total tasks completed'
+	String progressDescription({required Object completed, required Object total}) => '${completed} of ${total} tasks completed';
+
+	/// en: 'View all'
+	String get viewAll => 'View all';
+
+	/// en: 'No tasks for today'
+	String get noTodayTasks => 'No tasks for today';
+
+	/// en: 'Add a task to start planning your day.'
+	String get noTodayTasksDescription => 'Add a task to start planning your day.';
+
 	late final Translations$home$quickActions$en quickActions = Translations$home$quickActions$en._(_root);
 }
 
@@ -87,9 +111,6 @@ class Translations$navigation$en {
 
 	/// en: 'Growth'
 	String get growth => 'Growth';
-
-	/// en: 'Calendar'
-	String get calendar => 'Calendar';
 
 	/// en: 'Documents'
 	String get documents => 'Documents';
@@ -160,8 +181,32 @@ class Translations$tasks$en {
 	/// en: 'Task "$title" saved successfully!'
 	String taskSaved({required Object title}) => 'Task "${title}" saved successfully!';
 
+	/// en: 'Unable to save task. Please try again.'
+	String get taskSaveError => 'Unable to save task. Please try again.';
+
 	/// en: 'Priority'
 	String get priority => 'Priority';
+
+	/// en: 'No tasks found'
+	String get noTasks => 'No tasks found';
+
+	/// en: 'Add a task to get started.'
+	String get noTasksDescription => 'Add a task to get started.';
+
+	/// en: 'No matching tasks'
+	String get noMatchingTasks => 'No matching tasks';
+
+	/// en: 'Try changing your filters or search.'
+	String get noMatchingTasksDescription => 'Try changing your filters or search.';
+
+	/// en: 'Unable to load tasks. Please try again.'
+	String get taskLoadError => 'Unable to load tasks. Please try again.';
+
+	/// en: 'Unable to update task. Please try again.'
+	String get taskUpdateError => 'Unable to update task. Please try again.';
+
+	/// en: 'Retry'
+	String get retry => 'Retry';
 
 	late final Translations$tasks$priorities$en priorities = Translations$tasks$priorities$en._(_root);
 
@@ -175,6 +220,51 @@ class Translations$tasks$en {
 
 	/// en: 'Due Time'
 	String get dueTime => 'Due Time';
+
+	/// en: 'Task description'
+	String get taskDescription => 'Task description';
+
+	/// en: 'Enter a description (optional)'
+	String get taskDescriptionHint => 'Enter a description (optional)';
+
+	/// en: 'Edit Task'
+	String get editTask => 'Edit Task';
+
+	/// en: 'Save Changes'
+	String get saveChanges => 'Save Changes';
+
+	/// en: 'Delete Task'
+	String get deleteTask => 'Delete Task';
+
+	/// en: 'Delete task?'
+	String get deleteConfirmationTitle => 'Delete task?';
+
+	/// en: 'Are you sure you want to delete this task? This action cannot be undone.'
+	String get deleteConfirmationMessage => 'Are you sure you want to delete this task? This action cannot be undone.';
+
+	/// en: 'Cancel'
+	String get cancel => 'Cancel';
+
+	/// en: 'Delete'
+	String get delete => 'Delete';
+
+	/// en: 'Task "$title" updated successfully!'
+	String taskUpdated({required Object title}) => 'Task "${title}" updated successfully!';
+
+	/// en: 'Task "$title" deleted successfully!'
+	String taskDeleted({required Object title}) => 'Task "${title}" deleted successfully!';
+
+	/// en: 'Failed to delete task. Please try again.'
+	String get taskDeleteError => 'Failed to delete task. Please try again.';
+
+	/// en: 'No time selected'
+	String get noDueTime => 'No time selected';
+
+	/// en: 'Remove time'
+	String get clearDueTime => 'Remove time';
+
+	/// en: 'Optional'
+	String get optional => 'Optional';
 
 	/// en: 'Local Offline Reminder'
 	String get localReminder => 'Local Offline Reminder';
@@ -293,13 +383,20 @@ extension on Translations {
 			'home.goodMorning' => 'Good morning',
 			'home.goodAfternoon' => 'Good afternoon',
 			'home.goodEvening' => 'Good evening',
+			'home.todayTasks' => 'Today\'s tasks',
+			'home.completed' => 'Completed',
+			'home.pending' => 'Pending',
+			'home.dailyProgress' => 'Daily progress',
+			'home.progressDescription' => ({required Object completed, required Object total}) => '${completed} of ${total} tasks completed',
+			'home.viewAll' => 'View all',
+			'home.noTodayTasks' => 'No tasks for today',
+			'home.noTodayTasksDescription' => 'Add a task to start planning your day.',
 			'home.quickActions.task' => 'Task',
 			'home.quickActions.goal' => 'Goal',
 			'home.quickActions.document' => 'Doc',
 			'navigation.home' => 'Home',
 			'navigation.tasks' => 'Tasks',
 			'navigation.growth' => 'Growth',
-			'navigation.calendar' => 'Calendar',
 			'navigation.documents' => 'Documents',
 			'theme.light' => 'Light',
 			'theme.dark' => 'Dark',
@@ -314,7 +411,15 @@ extension on Translations {
 			'tasks.searchHint' => 'Search tasks by title or tag...',
 			'tasks.myTasks' => 'My Tasks',
 			'tasks.taskSaved' => ({required Object title}) => 'Task "${title}" saved successfully!',
+			'tasks.taskSaveError' => 'Unable to save task. Please try again.',
 			'tasks.priority' => 'Priority',
+			'tasks.noTasks' => 'No tasks found',
+			'tasks.noTasksDescription' => 'Add a task to get started.',
+			'tasks.noMatchingTasks' => 'No matching tasks',
+			'tasks.noMatchingTasksDescription' => 'Try changing your filters or search.',
+			'tasks.taskLoadError' => 'Unable to load tasks. Please try again.',
+			'tasks.taskUpdateError' => 'Unable to update task. Please try again.',
+			'tasks.retry' => 'Retry',
 			'tasks.priorities.low' => 'Low',
 			'tasks.priorities.medium' => 'Medium',
 			'tasks.priorities.high' => 'High',
@@ -326,6 +431,21 @@ extension on Translations {
 			'tasks.categories.other' => 'Other',
 			'tasks.dueDate' => 'Due Date',
 			'tasks.dueTime' => 'Due Time',
+			'tasks.taskDescription' => 'Task description',
+			'tasks.taskDescriptionHint' => 'Enter a description (optional)',
+			'tasks.editTask' => 'Edit Task',
+			'tasks.saveChanges' => 'Save Changes',
+			'tasks.deleteTask' => 'Delete Task',
+			'tasks.deleteConfirmationTitle' => 'Delete task?',
+			'tasks.deleteConfirmationMessage' => 'Are you sure you want to delete this task? This action cannot be undone.',
+			'tasks.cancel' => 'Cancel',
+			'tasks.delete' => 'Delete',
+			'tasks.taskUpdated' => ({required Object title}) => 'Task "${title}" updated successfully!',
+			'tasks.taskDeleted' => ({required Object title}) => 'Task "${title}" deleted successfully!',
+			'tasks.taskDeleteError' => 'Failed to delete task. Please try again.',
+			'tasks.noDueTime' => 'No time selected',
+			'tasks.clearDueTime' => 'Remove time',
+			'tasks.optional' => 'Optional',
 			'tasks.localReminder' => 'Local Offline Reminder',
 			'tasks.reminderDescription' => 'Notify 15 min prior',
 			'tasks.saveTask' => 'Save Task',

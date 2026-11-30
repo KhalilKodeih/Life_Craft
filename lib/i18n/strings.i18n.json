@@ -4,28 +4,39 @@
     "goodMorning": "Good morning",
     "goodAfternoon": "Good afternoon",
     "goodEvening": "Good evening",
+    "todayTasks": "Today's tasks",
+    "completed": "Completed",
+    "pending": "Pending",
+    "dailyProgress": "Daily progress",
+    "progressDescription": "$completed of $total tasks completed",
+    "viewAll": "View all",
+    "noTodayTasks": "No tasks for today",
+    "noTodayTasksDescription": "Add a task to start planning your day.",
     "quickActions": {
       "task": "Task",
       "goal": "Goal",
       "document": "Doc"
     }
   },
+
   "navigation": {
     "home": "Home",
     "tasks": "Tasks",
     "growth": "Growth",
-    "calendar": "Calendar",
     "documents": "Documents"
   },
+
   "theme": {
     "light": "Light",
     "dark": "Dark",
     "system": "System",
     "changeTheme": "Change theme"
   },
+
   "language": {
     "changeLanguage": "Change language"
   },
+
   "tasks": {
     "addTask": "Add Task",
     "addNewTask": "Add New Task",
@@ -35,12 +46,21 @@
     "searchHint": "Search tasks by title or tag...",
     "myTasks": "My Tasks",
     "taskSaved": "Task \"$title\" saved successfully!",
+    "taskSaveError": "Unable to save task. Please try again.",
     "priority": "Priority",
+    "noTasks": "No tasks found",
+    "noTasksDescription": "Add a task to get started.",
+    "noMatchingTasks": "No matching tasks",
+    "noMatchingTasksDescription": "Try changing your filters or search.",
+    "taskLoadError": "Unable to load tasks. Please try again.",
+    "taskUpdateError": "Unable to update task. Please try again.",
+    "retry": "Retry",
     "priorities": {
       "low": "Low",
       "medium": "Medium",
       "high": "High"
     },
+
     "category": "Category / Tags",
     "categories": {
       "work": "Work",
@@ -49,8 +69,24 @@
       "personal": "Personal",
       "other": "Other"
     },
+
     "dueDate": "Due Date",
     "dueTime": "Due Time",
+    "taskDescription": "Task description",
+    "taskDescriptionHint": "Enter a description (optional)",
+    "editTask": "Edit Task",
+    "saveChanges": "Save Changes",
+    "deleteTask": "Delete Task",
+    "deleteConfirmationTitle": "Delete task?",
+    "deleteConfirmationMessage": "Are you sure you want to delete this task? This action cannot be undone.",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "taskUpdated": "Task \"$title\" updated successfully!",
+    "taskDeleted": "Task \"$title\" deleted successfully!",
+    "taskDeleteError": "Failed to delete task. Please try again.",
+    "noDueTime": "No time selected",
+    "clearDueTime": "Remove time",
+    "optional": "Optional",
     "localReminder": "Local Offline Reminder",
     "reminderDescription": "Notify 15 min prior",
     "saveTask": "Save Task",

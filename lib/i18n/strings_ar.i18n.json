@@ -4,17 +4,25 @@
     "goodMorning": "صباح الخير",
     "goodAfternoon": "طاب مساؤك",
     "goodEvening": "مساء الخير",
+    "todayTasks": "مهام اليوم",
+    "completed": "المكتملة",
+    "pending": "قيد الانتظار",
+    "dailyProgress": "التقدم اليومي",
+    "progressDescription": "تم إكمال $completed من أصل $total مهام",
+    "viewAll": "عرض الكل",
+    "noTodayTasks": "لا توجد مهام اليوم",
+    "noTodayTasksDescription": "أضف مهمة للبدء بتنظيم يومك.",
     "quickActions": {
       "task": "مهمة",
       "goal": "هدف",
       "document": "مستند"
     }
   },
+
   "navigation": {
     "home": "الرئيسية",
     "tasks": "المهام",
     "growth": "التطور",
-    "calendar": "التقويم",
     "documents": "المستندات"
   },
   "theme": {
@@ -23,9 +31,11 @@
     "system": "النظام",
     "changeTheme": "تغيير المظهر"
   },
+
   "language": {
     "changeLanguage": "تغيير اللغة"
   },
+
   "tasks": {
     "addTask": "إضافة مهمة",
     "addNewTask": "إضافة مهمة جديدة",
@@ -35,12 +45,21 @@
     "searchHint": "ابحث عن المهام بالعنوان أو الوسم...",
     "myTasks": "مهامي",
     "taskSaved": "تم حفظ المهمة \"$title\" بنجاح!",
+    "taskSaveError": "تعذر حفظ المهمة. حاول مرة أخرى.",
+    "taskUpdateError": "تعذر تحديث المهمة. حاول مرة أخرى.",
     "priority": "الأولوية",
+    "noTasks": "لا توجد مهام",
+    "noTasksDescription": "أضف مهمة للبدء.",
+    "noMatchingTasks": "لا توجد مهام مطابقة",
+    "noMatchingTasksDescription": "جرّب تغيير عوامل التصفية أو البحث.",
+    "taskLoadError": "تعذر تحميل المهام. حاول مرة أخرى.",
+    "retry": "إعادة المحاولة",
     "priorities": {
       "low": "منخفضة",
       "medium": "متوسطة",
       "high": "عالية"
     },
+
     "category": "الفئة / الوسوم",
     "categories": {
       "work": "العمل",
@@ -49,8 +68,24 @@
       "personal": "شخصي",
       "other": "أخرى"
     },
+
     "dueDate": "تاريخ الاستحقاق",
     "dueTime": "وقت الاستحقاق",
+    "taskDescription": "وصف المهمة",
+    "taskDescriptionHint": "أدخل وصف المهمة (اختياري)",
+    "editTask": "تعديل المهمة",
+    "saveChanges": "حفظ التغييرات",
+    "deleteTask": "حذف المهمة",
+    "deleteConfirmationTitle": "حذف المهمة؟",
+    "deleteConfirmationMessage": "هل أنت متأكد من حذف هذه المهمة؟ لا يمكن التراجع عن هذا الإجراء.",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "taskUpdated": "تم تحديث المهمة \"$title\" بنجاح!",
+    "taskDeleted": "تم حذف المهمة \"$title\" بنجاح!",
+    "taskDeleteError": "تعذر حذف المهمة. يرجى المحاولة مرة أخرى.",
+    "noDueTime": "لم يتم تحديد وقت",
+    "clearDueTime": "إزالة الوقت",
+    "optional": "اختياري",
     "localReminder": "تذكير محلي دون إنترنت",
     "reminderDescription": "إشعار قبل 15 دقيقة",
     "saveTask": "حفظ المهمة",
