@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../screens/calendar/calendar_screen.dart';
 import '../screens/documents/documents_screen.dart';
 import '../screens/growth/growth_screen.dart';
 import '../screens/home/home_screen.dart';
@@ -26,7 +25,6 @@ class _MainNavigationState extends State<MainNavigation> {
       HomePage(onNavigate: _selectTab, themeController: widget.themeController),
       const TasksPage(),
       const GrowthPage(),
-      const CalendarPage(),
       const DocumentsPage(),
     ];
 

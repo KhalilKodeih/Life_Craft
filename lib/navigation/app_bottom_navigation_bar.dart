@@ -35,11 +35,6 @@ class AppBottomNavigationBar extends StatelessWidget {
           label: translations.navigation.growth,
         ),
         NavigationDestination(
-          icon: const Icon(Icons.calendar_month_outlined),
-          selectedIcon: const Icon(Icons.calendar_month),
-          label: translations.navigation.calendar,
-        ),
-        NavigationDestination(
           icon: const Icon(Icons.folder_outlined),
           selectedIcon: const Icon(Icons.folder),
           label: translations.navigation.documents,

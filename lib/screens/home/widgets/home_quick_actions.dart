@@ -49,7 +49,7 @@ class HomeQuickActions extends StatelessWidget {
             label: translations.home.quickActions.document,
             color: const Color(0xFFDCE8FF),
             iconColor: Colors.blueGrey,
-            onTap: () => onNavigate(4),
+            onTap: () => onNavigate(3),
           ),
         ),
       ],
