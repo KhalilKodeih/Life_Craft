@@ -19,6 +19,11 @@ class AppDatabase {
       databasePath = directory.path;
     }
 
+    debugPrint('========== DATABASE INITIALIZATION ==========');
+    debugPrint('Platform: ${kIsWeb ? "Web" : defaultTargetPlatform.name}');
+    debugPrint('Database path: ${databasePath ?? "Browser storage"}');
+    debugPrint('Database name: lifecraft_db');
+
     _database = await ToStore.open(
       dbPath: databasePath,
       dbName: 'lifecraft_db',
@@ -26,5 +31,6 @@ class AppDatabase {
     );
 
     debugPrint('LifeCraft database initialized successfully.');
+    debugPrint('========== DATABASE INITIALIZED ==========');
   }
 }

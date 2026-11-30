@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../app_database.dart';
 import '../../screens/tasks/models/task_model.dart';
 
@@ -11,6 +13,11 @@ class TaskRepository {
     if (result.hasErrors) {
       throw Exception(result.message);
     }
+
+    // Persist pending writes to storage.
+    await _db.flush();
+
+    debugPrint('Task inserted and database flushed: ${task.id}');
   }
 
   // READ
@@ -21,7 +28,11 @@ class TaskRepository {
       throw Exception('Failed to retrieve tasks.');
     }
 
-    return result.data.map((taskMap) => Task.fromMap(taskMap)).toList();
+    final tasks = result.data.map((taskMap) => Task.fromMap(taskMap)).toList();
+
+    debugPrint('Database query returned ${tasks.length} task(s).');
+
+    return tasks;
   }
 
   // UPDATE
@@ -34,6 +45,11 @@ class TaskRepository {
     if (result.hasErrors) {
       throw Exception(result.message);
     }
+
+    // Persist updated data.
+    await _db.flush();
+
+    debugPrint('Task updated and database flushed: ${task.id}');
   }
 
   // DELETE
@@ -43,8 +59,14 @@ class TaskRepository {
     if (result.hasErrors) {
       throw Exception(result.message);
     }
+
+    // Persist the deletion.
+    await _db.flush();
+
+    debugPrint('Task deleted and database flushed: $id');
   }
 
+  // READ BY ID
   Future<Task?> getTaskById(String id) async {
     final result = await _db.query('tasks').where('id', '=', id);
 
@@ -59,6 +81,7 @@ class TaskRepository {
     return Task.fromMap(result.data.first);
   }
 
+  // TOGGLE COMPLETION
   Future<void> toggleTaskCompletion(String id) async {
     final task = await getTaskById(id);
 
@@ -71,13 +94,14 @@ class TaskRepository {
     await updateTask(task);
   }
 
+  // WATCH DATABASE CHANGES
   Stream<List<Task>> watchTasks() {
-    return _db
-        .query('tasks')
-        .watch()
-        .map(
-          (taskMaps) =>
-              taskMaps.map((taskMap) => Task.fromMap(taskMap)).toList(),
-        );
+    return _db.query('tasks').watch().map((taskMaps) {
+      final tasks = taskMaps.map((taskMap) => Task.fromMap(taskMap)).toList();
+
+      debugPrint('Task stream returned ${tasks.length} task(s).');
+
+      return tasks;
+    });
   }
 }
