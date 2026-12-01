@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../database/repositories/task_repository.dart';
-import '../../../theme/app_colors.dart';
+import '../../../database/repositories/task_category_repository.dart';
+import '../../../theme/app_theme.dart';
 import '../../../i18n/strings.g.dart';
 import '../models/task_model.dart';
 
@@ -17,7 +18,18 @@ class AddTaskSheet extends StatefulWidget {
 }
 
 class _AddTaskSheetState extends State<AddTaskSheet> {
-  static const _categories = ['Work', 'Study', 'health', 'Personal', 'Other'];
+  static const _builtInCategories = [
+    'Work',
+    'Study',
+    'health',
+    'Personal',
+    'Other',
+  ];
+  final _categoryRepository = TaskCategoryRepository();
+  List<String> _customCategories = [];
+  bool _isCreatingCategory = false;
+  List<String> get _categories =>
+      {..._builtInCategories, ..._customCategories, _selectedCategory}.toList();
 
   static const _priorities = ['Low', 'Medium', 'High'];
 
@@ -38,6 +50,10 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
 
   bool get _isEditing => widget.task != null;
 
+  // ==========================================
+  // INITIALIZE FORM
+  // ==========================================
+
   @override
   void initState() {
     super.initState();
@@ -54,10 +70,10 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
         orElse: () => 'Medium',
       );
 
-      _selectedCategory = _categories.firstWhere(
+      _selectedCategory = _builtInCategories.firstWhere(
         (category) =>
             category.toLowerCase() == task.category.trim().toLowerCase(),
-        orElse: () => 'Work',
+        orElse: () => task.category,
       );
 
       _selectedDate = DateUtils.dateOnly(task.dueDate.toLocal());
@@ -65,18 +81,204 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
       _selectedTime = task.dueTime;
       _reminderEnabled = task.reminder;
     }
+    _loadCategories();
   }
+
+  Future<void> _loadCategories() async {
+    try {
+      final categories = await _categoryRepository.getAllCategories();
+      if (!mounted) return;
+      setState(() {
+        _customCategories = categories
+            .map((category) => category.name)
+            .toList();
+        for (final name in _customCategories) {
+          if (name.trim().toLowerCase() ==
+              _selectedCategory.trim().toLowerCase()) {
+            _selectedCategory = name;
+            break;
+          }
+        }
+      });
+    } catch (error) {
+      debugPrint('Category load failed: $error');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(Translations.of(context).tasks.taskLoadError)),
+      );
+    }
+  }
+
+  Future<void> _selectCategory(String category) async {
+    if (_isSaving || _isCreatingCategory) return;
+    if (category != 'Other') {
+      setState(() => _selectedCategory = category);
+      return;
+    }
+    final t = Translations.of(context).tasks;
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    String name = '';
+    final formKey = GlobalKey<FormState>();
+    setState(() => _isCreatingCategory = true);
+    try {
+      final entered = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(arabic ? 'إضافة تصنيف' : 'Add category'),
+          content: Form(
+            key: formKey,
+            child: TextFormField(
+              autofocus: true,
+              decoration: InputDecoration(labelText: t.category),
+              onChanged: (value) => name = value,
+              validator: (value) => value == null || value.trim().isEmpty
+                  ? (arabic ? 'أدخل اسم التصنيف' : 'Enter a category name')
+                  : null,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(t.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, ''),
+              child: Text(t.categories.other),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (formKey.currentState!.validate()) {
+                  Navigator.pop(dialogContext, name.trim());
+                }
+              },
+              child: Text(arabic ? 'إضافة' : 'Add'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || entered == null) return;
+      if (entered.isEmpty) {
+        setState(() => _selectedCategory = 'Other');
+        return;
+      }
+      final created = await _categoryRepository.createCategory(entered);
+      if (!mounted) return;
+      setState(() {
+        _customCategories = {..._customCategories, created.name}.toList();
+        _selectedCategory = created.name;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      final message = error is ArgumentError || error is StateError
+          ? (arabic
+                ? 'اسم التصنيف محجوز أو موجود بالفعل'
+                : 'Category name is reserved or already exists')
+          : (arabic ? 'تعذر إضافة التصنيف' : 'Could not add category');
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    } finally {
+      if (mounted) setState(() => _isCreatingCategory = false);
+    }
+  }
+
+  // ==========================================
+  // REUSABLE INPUT DECORATION
+  // ==========================================
+
+  InputDecoration _inputDecoration({
+    required String hintText,
+    required ColorScheme colors,
+    required AppSemanticColors semantic,
+    bool alignLabelWithHint = false,
+  }) {
+    return InputDecoration(
+      hintText: hintText,
+      filled: true,
+      fillColor: semantic.searchSurface,
+      alignLabelWithHint: alignLabelWithHint,
+
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.input),
+        borderSide: BorderSide.none,
+      ),
+
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.input),
+        borderSide: BorderSide.none,
+      ),
+
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.input),
+        borderSide: BorderSide(color: colors.primary, width: 1.5),
+      ),
+
+      disabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.input),
+        borderSide: BorderSide.none,
+      ),
+
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.input),
+        borderSide: BorderSide(color: colors.error),
+      ),
+
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.input),
+        borderSide: BorderSide(color: colors.error, width: 1.5),
+      ),
+    );
+  }
+
+  // ==========================================
+  // REUSABLE DATE AND TIME BUTTON STYLE
+  // ==========================================
+
+  ButtonStyle _dateTimeButtonStyle({
+    required ColorScheme colors,
+    required AppSemanticColors semantic,
+  }) {
+    return OutlinedButton.styleFrom(
+      backgroundColor: semantic.searchSurface,
+      foregroundColor: colors.onSurface,
+
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpacing.lg,
+        horizontal: AppSpacing.sm,
+      ),
+
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.input),
+      ),
+
+      side: BorderSide.none,
+    );
+  }
+
+  // ==========================================
+  // BUILD SHEET
+  // ==========================================
 
   @override
   Widget build(BuildContext context) {
     final translations = Translations.of(context).tasks;
 
+    // CENTRALIZED THEME
+    final colors = Theme.of(context).colorScheme;
+    final semantic = AppSemanticColors.of(context);
+
+    final controlColor = semantic.searchSurface;
+    final categoryBorder = colors.outline;
+    final categoryText = colors.onSurface;
+    final mutedText = colors.onSurfaceVariant;
+
+    // LOCALIZED PRIORITY LABELS
     final priorityLabels = {
       'Low': translations.priorities.low,
       'Medium': translations.priorities.medium,
       'High': translations.priorities.high,
     };
 
+    // LOCALIZED CATEGORY LABELS
     final categoryLabels = {
       'Work': translations.categories.work,
       'Study': translations.categories.study,
@@ -85,81 +287,91 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
       'Other': translations.categories.other,
     };
 
-    final colors = Theme.of(context).colorScheme;
-    final isDark = colors.brightness == Brightness.dark;
+    // CENTRALIZED PRIORITY COLORS
+    final priorityColors = {
+      'Low': semantic.priorityLow,
+      'Medium': semantic.priorityMedium,
+      'High': semantic.priorityHigh,
+    };
 
-    final controlColor = isDark
-        ? colors.surfaceContainerHighest
-        : AppColors.searchSurface;
-
-    final categoryBorder = isDark
-        ? colors.outlineVariant
-        : const Color(0xFFD9DDF0);
-
-    final categoryText = isDark ? colors.onSurface : Colors.black87;
-
-    final mutedText = isDark ? colors.onSurfaceVariant : Colors.black54;
+    final priorityTextColors = {
+      'Low': semantic.onPriorityLow,
+      'Medium': semantic.onPriorityMedium,
+      'High': semantic.onPriorityHigh,
+    };
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.88,
+
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadii.sheet),
+        ),
       ),
+
       child: SafeArea(
         top: false,
+
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
-            24,
-            16,
-            24,
-            MediaQuery.of(context).viewInsets.bottom + 24,
+            AppSpacing.xxl,
+            AppSpacing.lg,
+            AppSpacing.xxl,
+            MediaQuery.of(context).viewInsets.bottom + AppSpacing.xxl,
           ),
+
           child: Form(
             key: _formKey,
+
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+
               children: [
+                // ==========================================
                 // DRAG HANDLE
+                // ==========================================
+
                 Center(
                   child: Container(
                     width: 60,
                     height: 6,
-                    decoration: BoxDecoration(
-                      color: isDark ? colors.outline : const Color(0xFFDAD7E6),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
+
+                    decoration: AppDecorations.pill(color: colors.outline),
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpacing.xl),
 
+                // ==========================================
                 // HEADER
+                // ==========================================
                 Row(
                   children: [
                     CircleAvatar(
                       radius: 20,
-                      backgroundColor: isDark
-                          ? colors.primaryContainer
-                          : const Color(0xFFE5E0FF),
+                      backgroundColor: colors.primaryContainer,
+
                       child: Icon(
                         _isEditing ? Icons.edit_outlined : Icons.add_task,
-                        color: isDark
-                            ? colors.onPrimaryContainer
-                            : AppColors.primary,
+
+                        color: colors.onPrimaryContainer,
                       ),
                     ),
 
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.md),
 
                     Expanded(
                       child: Text(
                         _isEditing
                             ? translations.editTask
                             : translations.addNewTask,
-                        style: const TextStyle(
+
+                        style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
+                          color: colors.onSurface,
                         ),
                       ),
                     ),
@@ -168,29 +380,38 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
                       onPressed: _isSaving
                           ? null
                           : () => Navigator.pop(context),
+
                       tooltip: translations.close,
+
                       icon: const Icon(Icons.close),
+
                       style: IconButton.styleFrom(
                         backgroundColor: controlColor,
+                        foregroundColor: colors.onSurface,
                       ),
                     ),
                   ],
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpacing.xl),
 
+                // ==========================================
                 // TASK TITLE
+                // ==========================================
                 Text(translations.taskTitle),
 
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
 
                 TextFormField(
                   initialValue: _taskTitle,
                   enabled: !_isSaving,
+
                   textCapitalization: TextCapitalization.sentences,
+
                   onChanged: (value) {
                     _taskTitle = value;
                   },
+
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return translations.taskTitleRequired;
@@ -198,74 +419,75 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
 
                     return null;
                   },
-                  decoration: InputDecoration(
+
+                  decoration: _inputDecoration(
                     hintText: translations.taskTitleHint,
-                    filled: true,
-                    fillColor: controlColor,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(15),
-                      borderSide: BorderSide.none,
-                    ),
+                    colors: colors,
+                    semantic: semantic,
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpacing.xl),
 
+                // ==========================================
                 // TASK DESCRIPTION
+                // ==========================================
                 Row(
                   children: [
                     Text(translations.taskDescription),
 
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppSpacing.xs),
 
                     Text(
                       '(${translations.optional})',
+
                       style: TextStyle(color: mutedText, fontSize: 12),
                     ),
                   ],
                 ),
 
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
 
                 TextFormField(
                   initialValue: _taskDescription,
                   enabled: !_isSaving,
+
                   minLines: 3,
                   maxLines: 5,
+
                   keyboardType: TextInputType.multiline,
                   textInputAction: TextInputAction.newline,
+
                   textCapitalization: TextCapitalization.sentences,
+
                   onChanged: (value) {
                     _taskDescription = value;
                   },
-                  decoration: InputDecoration(
+
+                  decoration: _inputDecoration(
                     hintText: translations.taskDescriptionHint,
-                    filled: true,
-                    fillColor: controlColor,
+                    colors: colors,
+                    semantic: semantic,
                     alignLabelWithHint: true,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(15),
-                      borderSide: BorderSide.none,
-                    ),
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpacing.xl),
 
+                // ==========================================
                 // PRIORITY
+                // ==========================================
                 Text(translations.priority),
 
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
 
                 Row(
                   children: _priorities.map((priority) {
                     final isSelected = _selectedPriority == priority;
 
-                    final priorityColor = priority == 'Low'
-                        ? Colors.green
-                        : priority == 'Medium'
-                        ? Colors.orange
-                        : Colors.red;
+                    final priorityColor = priorityColors[priority]!;
+
+                    final priorityTextColor = priorityTextColors[priority]!;
 
                     return Expanded(
                       child: GestureDetector(
@@ -276,25 +498,40 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
                                   _selectedPriority = priority;
                                 });
                               },
+
                         child: Container(
-                          margin: const EdgeInsetsDirectional.only(end: 7),
-                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          margin: const EdgeInsetsDirectional.only(
+                            end: AppSpacing.sm,
+                          ),
+
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.md,
+                          ),
+
                           decoration: BoxDecoration(
-                            color: isSelected
-                                ? priorityColor.withValues(alpha: 0.20)
-                                : controlColor,
-                            borderRadius: BorderRadius.circular(15),
+                            color: isSelected ? priorityColor : controlColor,
+
+                            borderRadius: BorderRadius.circular(AppRadii.input),
+
                             border: Border.all(
                               color: isSelected
-                                  ? priorityColor
-                                  : Colors.transparent,
-                              width: 2,
+                                  ? priorityTextColor
+                                  : colors.outline,
+
+                              width: isSelected ? 2 : 1,
                             ),
                           ),
+
                           child: Text(
                             priorityLabels[priority] ?? priority,
+
                             textAlign: TextAlign.center,
+
                             style: TextStyle(
+                              color: isSelected
+                                  ? priorityTextColor
+                                  : colors.onSurface,
+
                               fontWeight: isSelected
                                   ? FontWeight.bold
                                   : FontWeight.normal,
@@ -306,53 +543,68 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
                   }).toList(),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpacing.xl),
 
+                // ==========================================
                 // CATEGORY
+                // ==========================================
                 Text(translations.category),
 
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
 
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+
                   children: _categories.map((category) {
                     final isSelected = _selectedCategory == category;
 
                     return GestureDetector(
-                      onTap: _isSaving
+                      onTap: _isSaving || _isCreatingCategory
                           ? null
-                          : () {
-                              setState(() {
-                                _selectedCategory = category;
-                              });
-                            },
+                          : () => _selectCategory(category),
+
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 15,
-                          vertical: 9,
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.sm,
                         ),
+
                         decoration: BoxDecoration(
-                          color: isSelected ? AppColors.primary : controlColor,
-                          borderRadius: BorderRadius.circular(25),
-                          border: Border.all(color: categoryBorder),
+                          color: isSelected ? colors.primary : controlColor,
+
+                          borderRadius: BorderRadius.circular(
+                            AppRadii.selectedTab,
+                          ),
+
+                          border: Border.all(
+                            color: isSelected ? colors.primary : categoryBorder,
+                          ),
                         ),
+
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
+
                           children: [
                             if (isSelected) ...[
-                              const Icon(
+                              Icon(
                                 Icons.check,
                                 size: 15,
-                                color: Colors.white,
+                                color: colors.onPrimary,
                               ),
-                              const SizedBox(width: 5),
+
+                              const SizedBox(width: AppSpacing.xs),
                             ],
+
                             Text(
                               categoryLabels[category] ?? category,
+
                               style: TextStyle(
                                 fontSize: 13,
-                                color: isSelected ? Colors.white : categoryText,
+
+                                color: isSelected
+                                    ? colors.onPrimary
+                                    : categoryText,
                               ),
                             ),
                           ],
@@ -362,48 +614,50 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
                   }).toList(),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpacing.xl),
 
+                // ==========================================
                 // DATE AND TIME
+                // ==========================================
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
+
                   children: [
                     // DUE DATE
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+
                         children: [
                           Text(translations.dueDate),
 
-                          const SizedBox(height: 8),
+                          const SizedBox(height: AppSpacing.sm),
 
                           SizedBox(
                             width: double.infinity,
+
                             child: OutlinedButton(
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: controlColor,
-                                foregroundColor: colors.onSurface,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
-                                  horizontal: 8,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(15),
-                                ),
-                                side: BorderSide.none,
+                              style: _dateTimeButtonStyle(
+                                colors: colors,
+                                semantic: semantic,
                               ),
+
                               onPressed: _isSaving ? null : _selectDate,
+
                               child: Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceAround,
+
                                 children: [
                                   Flexible(
                                     child: Text(
                                       MaterialLocalizations.of(context)
                                           .formatCompactDate(_selectedDate),
+
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
+
                                   const Icon(Icons.calendar_today, size: 18),
                                 ],
                               ),
@@ -413,44 +667,43 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
                       ),
                     ),
 
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.md),
 
                     // OPTIONAL DUE TIME
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+
                         children: [
                           Text(translations.dueTime),
 
-                          const SizedBox(height: 8),
+                          const SizedBox(height: AppSpacing.sm),
 
                           SizedBox(
                             width: double.infinity,
+
                             child: OutlinedButton(
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: controlColor,
-                                foregroundColor: colors.onSurface,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
-                                  horizontal: 8,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(15),
-                                ),
-                                side: BorderSide.none,
+                              style: _dateTimeButtonStyle(
+                                colors: colors,
+                                semantic: semantic,
                               ),
+
                               onPressed: _isSaving ? null : _selectTime,
+
                               child: Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceAround,
+
                                 children: [
                                   Flexible(
                                     child: Text(
                                       _selectedTime?.format(context) ??
                                           translations.noDueTime,
+
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
+
                                   const Icon(Icons.access_time, size: 19),
                                 ],
                               ),
@@ -466,9 +719,12 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
                                         _selectedTime = null;
                                       });
                                     },
+
                               icon: const Icon(Icons.close, size: 16),
+
                               label: Text(
                                 translations.clearDueTime,
+
                                 style: const TextStyle(fontSize: 12),
                               ),
                             ),
@@ -478,40 +734,49 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
                   ],
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpacing.xl),
 
+                // ==========================================
                 // LOCAL REMINDER
+                // ==========================================
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.sm,
                   ),
+
                   decoration: BoxDecoration(
                     color: controlColor,
-                    borderRadius: BorderRadius.circular(15),
+
+                    borderRadius: BorderRadius.circular(AppRadii.input),
                   ),
+
                   child: Row(
                     children: [
                       Icon(
                         Icons.notifications_active_outlined,
-                        color: isDark ? colors.primary : AppColors.primary,
+                        color: colors.primary,
                         size: 23,
                       ),
 
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpacing.md),
 
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
+
                           children: [
                             Text(
                               translations.localReminder,
+
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
+
                             Text(
                               translations.reminderDescription,
+
                               style: TextStyle(color: mutedText),
                             ),
                           ],
@@ -520,8 +785,10 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
 
                       Switch(
                         value: _reminderEnabled,
-                        activeThumbColor: Colors.white,
-                        activeTrackColor: AppColors.primary,
+
+                        activeThumbColor: colors.onPrimary,
+                        activeTrackColor: colors.primary,
+
                         onChanged: _isSaving
                             ? null
                             : (value) {
@@ -534,42 +801,53 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
                   ),
                 ),
 
-                const SizedBox(height: 30),
+                const SizedBox(height: AppSpacing.xxl),
 
+                // ==========================================
                 // SAVE TASK / SAVE CHANGES
+                // ==========================================
                 SizedBox(
                   width: double.infinity,
                   height: 58,
+
                   child: ElevatedButton(
-                    onPressed: _isSaving ? null : _saveTask,
+                    onPressed: _isSaving || _isCreatingCategory
+                        ? null
+                        : _saveTask,
+
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
+                      backgroundColor: colors.primary,
+                      foregroundColor: colors.onPrimary,
                       elevation: 3,
+
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
                       ),
                     ),
+
                     child: _isSaving
-                        ? const SizedBox(
-                            width: 24,
-                            height: 24,
+                        ? SizedBox(
+                            width: AppSpacing.xxl,
+                            height: AppSpacing.xxl,
+
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: colors.primary,
                             ),
                           )
                         : Row(
                             mainAxisAlignment: MainAxisAlignment.center,
+
                             children: [
                               const Icon(Icons.check),
 
-                              const SizedBox(width: 10),
+                              const SizedBox(width: AppSpacing.sm),
 
                               Text(
                                 _isEditing
                                     ? translations.saveChanges
                                     : translations.saveTask,
+
                                 style: const TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.bold,
@@ -580,28 +858,37 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
                   ),
                 ),
 
+                // ==========================================
                 // DELETE TASK — EDIT MODE ONLY
+                // ==========================================
                 if (_isEditing) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.md),
 
                   SizedBox(
                     width: double.infinity,
                     height: 54,
+
                     child: OutlinedButton.icon(
                       onPressed: _isSaving ? null : _confirmDelete,
+
                       icon: const Icon(Icons.delete_outline),
+
                       label: Text(
                         translations.deleteTask,
+
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
+
                       style: OutlinedButton.styleFrom(
                         foregroundColor: colors.error,
+
                         side: BorderSide(color: colors.error),
+
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
                         ),
                       ),
                     ),
@@ -615,23 +902,33 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
     );
   }
 
+  // ==========================================
   // SELECT DUE DATE
+  // ==========================================
+
   Future<void> _selectDate() async {
+    final today = DateUtils.dateOnly(DateTime.now());
+
+    final initialDate = _selectedDate.isBefore(today) ? today : _selectedDate;
+
     final date = await showDatePicker(
       context: context,
-      initialDate: _selectedDate,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2100),
+      initialDate: initialDate,
+      firstDate: today,
+      lastDate: DateTime(2100, 12, 31),
     );
 
     if (!mounted || date == null) return;
 
     setState(() {
-      _selectedDate = date;
+      _selectedDate = DateUtils.dateOnly(date);
     });
   }
 
+  // ==========================================
   // SELECT OPTIONAL DUE TIME
+  // ==========================================
+
   Future<void> _selectTime() async {
     final time = await showTimePicker(
       context: context,
@@ -645,31 +942,55 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
     });
   }
 
+  // ==========================================
   // CREATE OR UPDATE TASK
+  // ==========================================
+
   Future<void> _saveTask() async {
     // Prevent duplicate submissions.
-    if (_isSaving) return;
+    if (_isSaving || _isCreatingCategory) return;
 
     // Validate the form.
     if (!_formKey.currentState!.validate()) return;
+
+    // Validate the selected due date.
+    final today = DateUtils.dateOnly(DateTime.now());
+    final selectedDate = DateUtils.dateOnly(_selectedDate);
+
+    // Allow existing overdue tasks to retain
+    // their original date.
+    final isExistingOverdueDate =
+        widget.task != null &&
+        DateUtils.isSameDay(selectedDate, widget.task!.dueDate.toLocal());
+
+    if (selectedDate.isBefore(today) && !isExistingOverdueDate) {
+      final translations = Translations.of(context).tasks;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(translations.pastDateError)));
+
+      return;
+    }
 
     // Hide the keyboard.
     FocusScope.of(context).unfocus();
 
     final description = _taskDescription.trim();
 
-    // Preserve the existing ID and completion status
-    // when editing a task.
+    // Preserve the existing task ID when editing.
+    // Completion is managed independently by the repository.
     final task = Task(
       id: widget.task?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+
       title: _taskTitle.trim(),
+
       description: description.isEmpty ? null : description,
+
       priority: _selectedPriority,
       category: _selectedCategory,
       dueDate: _selectedDate,
       dueTime: _selectedTime,
       reminder: _reminderEnabled,
-      isCompleted: widget.task?.isCompleted ?? false,
     );
 
     setState(() {
@@ -678,10 +999,10 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
 
     try {
       if (_isEditing) {
-        // UPDATE EXISTING TASK
-        await _repository.updateTask(task);
+        // UPDATE EDITABLE TASK DETAILS ONLY
+        await _repository.updateTaskDetails(task);
 
-        debugPrint('Task updated successfully.');
+        debugPrint('Task details updated successfully.');
       } else {
         // CREATE NEW TASK
         await _repository.insertTask(task);
@@ -736,7 +1057,10 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
     }
   }
 
+  // ==========================================
   // DELETE CONFIRMATION DIALOG
+  // ==========================================
+
   Future<void> _confirmDelete() async {
     if (_isSaving || widget.task == null) return;
 
@@ -747,26 +1071,34 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
 
     final confirmed = await showDialog<bool>(
       context: context,
+
       builder: (dialogContext) {
         return AlertDialog(
           icon: Icon(Icons.delete_outline, color: colors.error, size: 36),
+
           title: Text(translations.deleteConfirmationTitle),
+
           content: Text(translations.deleteConfirmationMessage),
+
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext, false);
               },
+
               child: Text(translations.cancel),
             ),
+
             FilledButton(
               onPressed: () {
                 Navigator.pop(dialogContext, true);
               },
+
               style: FilledButton.styleFrom(
                 backgroundColor: colors.error,
                 foregroundColor: colors.onError,
               ),
+
               child: Text(translations.delete),
             ),
           ],
@@ -779,7 +1111,10 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
     await _deleteTask();
   }
 
+  // ==========================================
   // DELETE TASK FROM DATABASE
+  // ==========================================
+
   Future<void> _deleteTask() async {
     final task = widget.task;
 

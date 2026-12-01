@@ -35,7 +35,9 @@
   "language": {
     "changeLanguage": "تغيير اللغة"
   },
-
+  "growth": {
+    "comingSoon": "قريبًا..."
+  },
   "tasks": {
     "addTask": "إضافة مهمة",
     "addNewTask": "إضافة مهمة جديدة",
@@ -54,6 +56,7 @@
     "noMatchingTasksDescription": "جرّب تغيير عوامل التصفية أو البحث.",
     "taskLoadError": "تعذر تحميل المهام. حاول مرة أخرى.",
     "retry": "إعادة المحاولة",
+    "pastDateError": "لا يمكن أن يكون تاريخ الاستحقاق في الماضي.",
     "priorities": {
       "low": "منخفضة",
       "medium": "متوسطة",
@@ -61,6 +64,11 @@
     },
 
     "category": "الفئة / الوسوم",
+    "addCategory": "إضافة فئة",
+    "categoryNameRequired": "يرجى إدخال اسم الفئة",
+    "addCategoryAction": "إضافة",
+    "categoryNameConflict": "اسم الفئة محجوز أو موجود بالفعل",
+    "categoryCreateError": "تعذر إضافة الفئة",
     "categories": {
       "work": "العمل",
       "study": "الدراسة",
@@ -90,6 +98,14 @@
     "reminderDescription": "إشعار قبل 15 دقيقة",
     "saveTask": "حفظ المهمة",
     "close": "إغلاق",
+    "overdue": "متأخرة",
+    "daysOverdue": "عدد أيام التأخير: $days",
+    "justOverdue": "متأخرة للتو",
+    "oneMinuteOverdue": "متأخرة دقيقة واحدة",
+    "minutesOverdue": "مدة التأخير بالدقائق: $minutes",
+    "oneHourOverdue": "متأخرة ساعة واحدة",
+    "hoursOverdue": "مدة التأخير بالساعات: $hours",
+    "oneDayOverdue": "متأخرة يومًا واحدًا",
     "filters": {
       "today": "اليوم",
       "all": "الكل",
@@ -98,6 +114,255 @@
       "highPriority": "أولوية عالية",
       "mediumPriority": "أولوية متوسطة",
       "lowPriority": "أولوية منخفضة"
+    }
+  },
+
+  "documents": {
+    "title": "المستندات",
+    "myDocuments": "مستنداتي",
+    "documentCount": "$count من أصل $total",
+    "addDocument": "إضافة مستند",
+    "addNewDocument": "إضافة مستند جديد",
+    "editDocument": "تعديل المستند",
+    "deleteDocument": "حذف المستند",
+    "renewDocument": "تجديد المستند",
+    "viewDocument": "عرض المستند",
+    "documentTitle": "عنوان المستند",
+    "documentTitleHint": "أدخل عنوان المستند...",
+    "documentNumber": "رقم المستند",
+    "documentNumberHint": "أدخل رقم المستند (اختياري)",
+    "category": "التصنيف",
+    "optional": "اختياري",
+
+    "actions": {
+      "add": "إضافة",
+      "save": "حفظ",
+      "saveDocument": "حفظ المستند",
+      "saveChanges": "حفظ التغييرات",
+      "saveRenewedDocument": "حفظ المستند المجدد",
+      "cancel": "إلغاء",
+      "close": "إغلاق",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "view": "عرض",
+      "renew": "تجديد",
+      "rename": "إعادة التسمية",
+      "remove": "إزالة",
+      "replace": "استبدال",
+      "done": "تم",
+      "manage": "إدارة",
+      "retry": "إعادة المحاولة",
+      "clearFilters": "إلغاء عوامل التصفية",
+      "clearSearch": "مسح البحث"
+    },
+
+    "storage": {
+      "title": "تخزين المستندات",
+      "vaultTitle": "خزانة المستندات",
+      "vaultDescription": "مستنداتك المهمة في مكان واحد",
+      "offlineStatus": "محفوظة محليًا · متاحة دون إنترنت",
+      "localStorage": "التخزين المحلي",
+      "storedLocally": "محفوظة محليًا على جهازك",
+      "offlineAccess": "متاحة دون اتصال بالإنترنت",
+      "totalDocuments": "إجمالي المستندات",
+      "storageUsed": "المساحة المستخدمة",
+      "files": "الملفات",
+      "bytes": "بايت",
+      "kilobytes": "ك.ب",
+      "megabytes": "م.ب",
+      "gigabytes": "ج.ب"
+    },
+
+    "search": {
+      "hint": "ابحث في المستندات...",
+      "description": "ابحث بالعنوان أو التصنيف أو اسم الملف أو رقم المستند"
+    },
+
+    "filters": {
+      "all": "الكل",
+      "valid": "سارية",
+      "expiring": "تنتهي قريبًا",
+      "expired": "منتهية",
+      "noExpiry": "دون انتهاء",
+      "allCategories": "جميع التصنيفات",
+      "categories": "التصنيفات"
+    },
+
+    "categories": {
+      "personal": "شخصية",
+      "health": "صحية",
+      "identity": "الهوية",
+      "vehicle": "المركبات",
+      "education": "تعليمية",
+      "employment": "وظيفية",
+      "financial": "مالية",
+      "legal": "قانونية",
+      "other": "أخرى"
+    },
+
+    "categoryManagement": {
+      "title": "إدارة التصنيفات",
+      "subtitle": "نظّم تصنيفات مستنداتك",
+      "defaultCategories": "التصنيفات الافتراضية",
+      "customCategories": "التصنيفات المخصصة",
+      "addCategory": "إضافة تصنيف",
+      "renameCategory": "إعادة تسمية التصنيف",
+      "deleteCategory": "حذف التصنيف",
+      "categoryName": "اسم التصنيف",
+      "categoryNameHint": "أدخل اسم التصنيف...",
+      "newCategoryName": "اسم التصنيف الجديد",
+      "currentCategoryName": "اسم التصنيف الحالي",
+      "noCustomCategories": "لا توجد تصنيفات مخصصة",
+      "noCustomCategoriesDescription": "أنشئ تصنيفاتك الخاصة لتنظيم مستنداتك.",
+      "defaultCategoryProtected": "لا يمكن إعادة تسمية التصنيفات الافتراضية أو حذفها.",
+      "documentCount": "عدد المستندات: $count",
+      "documentCountUnavailable": "عدد المستندات غير متاح",
+      "renameDescription": "سيتم تحديث جميع المستندات ضمن هذا التصنيف تلقائيًا.",
+      "deleteDescription": "سيتم نقل مستندات التصنيفات المحذوفة إلى تصنيف أخرى.",
+      "deleteConfirmation": "هل أنت متأكد من حذف التصنيف \"$name\"؟",
+      "moveDocuments": "عدد المستندات التي ستُنقل إلى تصنيف أخرى: $count",
+      "filesPreserved": "لن يتم حذف مستنداتك أو ملفاتك.",
+      "categoryCreated": "تم إنشاء التصنيف بنجاح.",
+      "categoryRenamed": "تمت إعادة تسمية التصنيف بنجاح.",
+      "categoryDeleted": "تم حذف التصنيف بنجاح.",
+      "loadError": "تعذر تحميل التصنيفات.",
+      "createError": "تعذر إنشاء التصنيف.",
+      "renameError": "تعذر إكمال إعادة تسمية التصنيف.",
+      "deleteError": "تعذر إكمال حذف التصنيف.",
+      "operationError": "تعذر إكمال العملية. تحقق من التصنيفات والمستندات.",
+      "renameRetry": "تحقق من مستنداتك وأعد المحاولة باستخدام اسم التصنيف نفسه."
+    },
+
+    "expiry": {
+      "issueDate": "تاريخ الإصدار",
+      "expiryDate": "تاريخ انتهاء الصلاحية",
+      "selectIssueDate": "اختر تاريخ الإصدار",
+      "selectExpiryDate": "اختر تاريخ انتهاء الصلاحية",
+      "hasExpiry": "له تاريخ انتهاء صلاحية",
+      "hasExpiryDescription": "تابع تاريخ انتهاء صلاحية هذا المستند",
+      "noExpiryDate": "دون تاريخ انتهاء صلاحية",
+      "valid": "ساري الصلاحية",
+      "expiringSoon": "ينتهي قريبًا",
+      "expired": "منتهي الصلاحية",
+      "expiresToday": "تنتهي صلاحيته اليوم",
+      "expiresTomorrow": "تنتهي صلاحيته غدًا",
+      "expiresInDays": "الأيام المتبقية لانتهاء الصلاحية: $days",
+      "expiredYesterday": "انتهت صلاحيته أمس",
+      "expiredDaysAgo": "الأيام منذ انتهاء الصلاحية: $days",
+      "expiredDocumentAlert": "لديك مستند منتهي الصلاحية",
+      "expiredDocumentsAlert": "عدد المستندات منتهية الصلاحية: $count",
+      "alertDescription": "راجع مستنداتك منتهية الصلاحية وقم بتجديدها.",
+      "viewExpired": "عرض المستندات المنتهية",
+      "clearDate": "إزالة التاريخ"
+    },
+
+    "reminders": {
+      "title": "تذكير بانتهاء الصلاحية",
+      "enable": "تفعيل التذكير",
+      "description": "فعّل التذكيرات بتاريخ انتهاء صلاحية هذا المستند.",
+      "enabled": "التذكير مفعّل",
+      "disabled": "التذكير غير مفعّل",
+      "notificationPending": "تم حفظ إعداد التذكير. الإشعارات غير متاحة بعد."
+    },
+
+    "filePicker": {
+      "title": "ملف المستند",
+      "uploadFile": "رفع مستند",
+      "browseFiles": "تصفح الملفات",
+      "capturePhoto": "التقاط صورة",
+      "replaceFile": "استبدال الملف",
+      "removeFile": "إزالة الملف",
+      "selectedFile": "الملف المحدد",
+      "fileSelected": "تم اختيار الملف بنجاح",
+      "supportedFormats": "PDF, JPG, JPEG, PNG",
+      "maximumSize": "الحد الأقصى لحجم الملف: $size م.ب",
+      "uploadDescription": "اختر ملفًا أو التقط صورة",
+      "loading": "جارٍ معالجة الملف...",
+      "existingFile": "الملف الحالي",
+      "readOnlyFile": "سيبقى الملف الأصلي دون تغيير.",
+      "fileType": "نوع الملف",
+      "fileSize": "حجم الملف"
+    },
+
+    "forms": {
+      "addSubtitle": "نظّم مستنداتك المهمة وتابعها.",
+      "editSubtitle": "حدّث معلومات مستندك.",
+      "renewSubtitle": "أضف نسخة مجددة من مستندك.",
+      "documentDetails": "تفاصيل المستند",
+      "expiryDetails": "تفاصيل انتهاء الصلاحية",
+      "saving": "جارٍ الحفظ...",
+      "updating": "جارٍ التحديث...",
+      "processing": "جارٍ المعالجة..."
+    },
+
+    "renewal": {
+      "title": "تجديد المستند",
+      "description": "اختر كيفية التعامل مع المستند السابق.",
+      "previousDocument": "المستند السابق",
+      "replacePrevious": "استبدال المستند السابق",
+      "replaceDescription": "إزالة المستند السابق بعد حفظ المستند المجدد.",
+      "keepBoth": "الاحتفاظ بالمستندين",
+      "keepBothDescription": "احتفظ بالمستند السابق واحفظ النسخة المجددة بشكل منفصل.",
+      "recommended": "موصى به",
+      "safetyMessage": "سيبقى المستند السابق متاحًا حتى يتم حفظ المستند المجدد بنجاح.",
+      "replaceBanner": "سيتم إزالة المستند السابق بعد حفظ المستند الجديد.",
+      "keepBothBanner": "سيتم الاحتفاظ بنسختي المستند.",
+      "renewedSaved": "تم حفظ المستند المجدد بنجاح.",
+      "previousRemovalError": "تم حفظ المستند المجدد، ولكن تعذر إكمال إزالة المستند السابق.",
+      "retryRemoval": "إعادة محاولة الإزالة"
+    },
+
+    "emptyStates": {
+      "noDocuments": "لا توجد مستندات بعد",
+      "noDocumentsDescription": "أضف مستندك الأول للبدء بتنظيم ملفاتك المهمة.",
+      "noMatchingDocuments": "لا توجد مستندات مطابقة",
+      "noMatchingDescription": "جرّب تغيير البحث أو عوامل التصفية."
+    },
+
+    "dialogs": {
+      "deleteTitle": "حذف المستند؟",
+      "deleteMessage": "هل أنت متأكد من حذف المستند \"$title\"؟",
+      "irreversibleAction": "لا يمكن التراجع عن هذا الإجراء."
+    },
+
+    "validation": {
+      "titleRequired": "يرجى إدخال عنوان المستند.",
+      "categoryRequired": "يرجى اختيار تصنيف.",
+      "categoryNameRequired": "يرجى إدخال اسم التصنيف.",
+      "categoryNameConflict": "اسم التصنيف محجوز أو موجود بالفعل.",
+      "categoryNameUnchanged": "يرجى إدخال اسم تصنيف مختلف.",
+      "categoryNotFound": "التصنيف غير موجود.",
+      "fileRequired": "يرجى اختيار ملف المستند.",
+      "expiryDateRequired": "يرجى اختيار تاريخ انتهاء الصلاحية.",
+      "invalidExpiryDate": "لا يمكن أن يسبق تاريخ انتهاء الصلاحية تاريخ الإصدار.",
+      "invalidIssueDate": "لا يمكن أن يكون تاريخ الإصدار في المستقبل.",
+      "unsupportedFileType": "صيغة الملف غير مدعومة.",
+      "fileTooLarge": "يتجاوز حجم الملف الحد الأقصى المسموح به.",
+      "emptyFile": "الملف المحدد فارغ."
+    },
+
+    "messages": {
+      "saved": "تم حفظ المستند بنجاح.",
+      "updated": "تم تحديث المستند بنجاح.",
+      "deleted": "تم حذف المستند بنجاح.",
+      "renewed": "تم حفظ المستند المجدد بنجاح."
+    },
+
+    "errors": {
+      "loadError": "تعذر تحميل المستندات",
+      "loadErrorDescription": "يرجى محاولة إعادة فتح صفحة المستندات.",
+      "saveError": "تعذر حفظ المستند. يرجى المحاولة مرة أخرى.",
+      "updateError": "تعذر تحديث المستند. يرجى المحاولة مرة أخرى.",
+      "deleteError": "تعذر إكمال الحذف. تحقق من قائمة المستندات.",
+      "openError": "تعذر فتح المستند.",
+      "filePickError": "تعذر اختيار الملف.",
+      "cameraError": "تعذر التقاط الصورة.",
+      "fileAccessError": "تعذر الوصول إلى الملف المحدد.",
+      "fileRemoveError": "تعذر إزالة الملف المحدد.",
+      "cleanupError": "تعذر تنظيف الملفات المؤقتة. يرجى المحاولة مرة أخرى.",
+      "saveUncertain": "تعذر التأكد من حفظ المستند. أغلق هذه النافذة وتحقق من قائمة المستندات.",
+      "updateUncertain": "تعذر التأكد من تحديث المستند. يرجى التحقق من قائمة المستندات.",
+      "generalError": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
     }
   }
 }

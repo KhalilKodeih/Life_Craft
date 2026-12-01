@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 
 import '../../database/repositories/task_repository.dart';
 import '../../i18n/strings.g.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_theme.dart';
 import '../../theme/theme_controller.dart';
 
 import '../tasks/models/task_model.dart';
+import '../tasks/utils/task_sorter.dart';
 import '../tasks/widgets/add_task_sheet.dart';
 
 import 'widgets/home_quick_actions.dart';
@@ -31,10 +34,14 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
+  // SCREEN-SPECIFIC DIMENSIONS
+  static const double _stateVerticalPadding = 40;
+
   final _repository = TaskRepository();
 
   StreamSubscription<List<Task>>? _taskSubscription;
+  Timer? _refreshTimer;
 
   List<Task> _tasks = [];
 
@@ -50,17 +57,24 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
 
+    WidgetsBinding.instance.addObserver(this);
     _loadTasks();
+    _startRefreshTimer();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _refreshTimer?.cancel();
     _taskSubscription?.cancel();
 
     super.dispose();
   }
 
+  // ==========================================
   // LOAD AND WATCH TASKS
+  // ==========================================
+
   Future<void> _loadTasks() async {
     final generation = ++_loadGeneration;
 
@@ -89,6 +103,7 @@ class _HomePageState extends State<HomePage> {
             _hasError = false;
           });
         },
+
         onError: (Object error) {
           if (!mounted || generation != _loadGeneration) return;
 
@@ -129,20 +144,42 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  // ==========================================
   // GET TODAY'S TASKS
+  // ==========================================
+
   List<Task> _getTodayTasks() {
-    final now = DateTime.now();
-
-    return _tasks.where((task) {
-      final dueDate = task.dueDate.toLocal();
-
-      return dueDate.year == now.year &&
-          dueDate.month == now.month &&
-          dueDate.day == now.day;
-    }).toList();
+    final today = DateUtils.dateOnly(DateTime.now());
+    return TaskSorter.sortTasks(
+      _tasks.where((task) {
+        final dueDate = DateUtils.dateOnly(task.dueDate.toLocal());
+        return !dueDate.isAfter(today);
+      }),
+    );
   }
 
+  void _startRefreshTimer() {
+    _refreshTimer?.cancel();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && !_isLoading && !_hasError) setState(() {});
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      if (!mounted) return;
+      setState(() {});
+      _startRefreshTimer();
+    } else {
+      _refreshTimer?.cancel();
+    }
+  }
+
+  // ==========================================
   // UPDATE TASK COMPLETION
+  // ==========================================
+
   Future<void> _toggleTask(String id) async {
     // Prevent conflicting updates while a task sheet is open.
     if (_updatingTaskIds.contains(id) || _isTaskSheetOpen) {
@@ -169,9 +206,15 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  // ==========================================
+  // BUILD HOME SCREEN
+  // ==========================================
+
   @override
   Widget build(BuildContext context) {
+    // CENTRALIZED THEME
     final colors = Theme.of(context).colorScheme;
+
     final translations = Translations.of(context);
 
     final currentHour = DateTime.now().hour;
@@ -199,13 +242,16 @@ class _HomePageState extends State<HomePage> {
 
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(AppSpacing.xl),
 
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
 
           children: [
+            // ==========================================
             // HOME HEADER
+            // ==========================================
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
@@ -226,7 +272,7 @@ class _HomePageState extends State<HomePage> {
                   children: [
                     // LANGUAGE SWITCHER
                     PopupMenuButton<AppLocale>(
-                      icon: const Icon(Icons.language),
+                      icon: Icon(Icons.language, color: colors.onSurface),
 
                       tooltip: translations.language.changeLanguage,
 
@@ -256,9 +302,11 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.xxl),
 
+            // ==========================================
             // GREETING
+            // ==========================================
             Text(
               greetingText,
 
@@ -269,7 +317,7 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
 
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.sm),
 
             Text(
               translations.home.readyForToday,
@@ -277,37 +325,43 @@ class _HomePageState extends State<HomePage> {
               style: TextStyle(fontSize: 16, color: colors.onSurfaceVariant),
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.xxl),
 
+            // ==========================================
             // TASK SUMMARY AND DAILY PROGRESS
+            // ==========================================
             if (!_isLoading && !_hasError) ...[
               HomeTaskSummary(
                 totalTasks: totalTasks,
                 completedTasks: completedTasks,
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.xl),
 
               HomeDailyProgress(
                 totalTasks: totalTasks,
                 completedTasks: completedTasks,
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.xxl),
             ],
 
+            // ==========================================
             // QUICK ACTIONS
+            // ==========================================
             HomeQuickActions(
               onNavigate: widget.onNavigate,
               onAddTask: _showAddTaskSheet,
             ),
 
-            const SizedBox(height: 30),
+            const SizedBox(height: AppSpacing.xxl),
 
+            // ==========================================
             // LOADING, ERROR OR TODAY'S TASKS
+            // ==========================================
             if (_isLoading)
               const Padding(
-                padding: EdgeInsets.symmetric(vertical: 40),
+                padding: EdgeInsets.symmetric(vertical: _stateVerticalPadding),
 
                 child: Center(child: CircularProgressIndicator()),
               )
@@ -331,35 +385,40 @@ class _HomePageState extends State<HomePage> {
                 },
               ),
 
-            const SizedBox(height: 30),
+            const SizedBox(height: AppSpacing.xxl),
           ],
         ),
       ),
     );
   }
 
+  // ==========================================
   // DATABASE ERROR STATE
+  // ==========================================
+
   Widget _buildErrorState(BuildContext context) {
     final translations = Translations.of(context).tasks;
+
     final colors = Theme.of(context).colorScheme;
 
     return Container(
       width: double.infinity,
 
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpacing.xxl),
 
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(16),
 
-        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+
+        border: Border.all(color: colors.outline),
       ),
 
       child: Column(
         children: [
           Icon(Icons.error_outline, size: 48, color: colors.error),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
 
           Text(
             translations.taskLoadError,
@@ -369,7 +428,7 @@ class _HomePageState extends State<HomePage> {
             style: TextStyle(color: colors.onSurfaceVariant),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
 
           TextButton(onPressed: _loadTasks, child: Text(translations.retry)),
         ],
@@ -377,7 +436,10 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  // ==========================================
   // OPEN ADD TASK SHEET
+  // ==========================================
+
   Future<void> _showAddTaskSheet() async {
     // Prevent multiple sheets from opening.
     if (_isTaskSheetOpen) return;
@@ -392,7 +454,7 @@ class _HomePageState extends State<HomePage> {
 
         isScrollControlled: true,
 
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
 
         builder: (_) => const AddTaskSheet(),
       );
@@ -409,7 +471,10 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  // ==========================================
   // OPEN EDIT TASK SHEET
+  // ==========================================
+
   Future<void> _showEditTaskSheet(Task task) async {
     // Prevent duplicate sheets and conflicting updates.
     if (_isTaskSheetOpen || _updatingTaskIds.contains(task.id)) {
@@ -435,7 +500,7 @@ class _HomePageState extends State<HomePage> {
 
         isScrollControlled: true,
 
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
 
         // Prevent accidental dismissal.
         isDismissible: false,

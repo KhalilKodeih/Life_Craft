@@ -34,6 +34,249 @@ abstract final class AppRadii {
 }
 
 // ==========================================
+// SEMANTIC THEME COLORS
+// ==========================================
+
+@immutable
+class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
+  final Color primarySoft;
+  final Color selection;
+  final Color searchSurface;
+  final Color lavender;
+  final Color avatarSurface;
+  final Color paleLavender;
+
+  final Color progressTrack;
+  final Color progressBackground;
+
+  final Color doneSurface;
+  final Color inputSurface;
+  final Color flowSurface;
+
+  final Color danger;
+  final Color dangerSoft;
+  final Color dangerSurface;
+
+  final Color warning;
+  final Color warningSoft;
+
+  final Color success;
+  final Color successSoft;
+
+  final Color priorityHigh;
+  final Color onPriorityHigh;
+
+  final Color priorityMedium;
+  final Color onPriorityMedium;
+
+  final Color priorityLow;
+  final Color onPriorityLow;
+
+  final Color completion;
+  final Color onCompletion;
+
+  const AppSemanticColors({
+    required this.primarySoft,
+    required this.selection,
+    required this.searchSurface,
+    required this.lavender,
+    required this.avatarSurface,
+    required this.paleLavender,
+    required this.progressTrack,
+    required this.progressBackground,
+    required this.doneSurface,
+    required this.inputSurface,
+    required this.flowSurface,
+    required this.danger,
+    required this.dangerSoft,
+    required this.dangerSurface,
+    required this.warning,
+    required this.warningSoft,
+    required this.success,
+    required this.successSoft,
+    required this.priorityHigh,
+    required this.onPriorityHigh,
+    required this.priorityMedium,
+    required this.onPriorityMedium,
+    required this.priorityLow,
+    required this.onPriorityLow,
+    required this.completion,
+    required this.onCompletion,
+  });
+
+  // LIGHT SEMANTIC COLORS
+
+  static const light = AppSemanticColors(
+    primarySoft: AppColors.primarySoft,
+    selection: AppColors.selection,
+    searchSurface: AppColors.searchSurface,
+    lavender: AppColors.lavender,
+    avatarSurface: AppColors.avatarSurface,
+    paleLavender: AppColors.paleLavender,
+    progressTrack: AppColors.progressTrack,
+    progressBackground: AppColors.progressBackground,
+    doneSurface: AppColors.doneSurface,
+    inputSurface: AppColors.inputSurface,
+    flowSurface: AppColors.flowSurface,
+    danger: AppColors.danger,
+    dangerSoft: AppColors.dangerSoft,
+    dangerSurface: AppColors.dangerSurface,
+    warning: AppColors.warning,
+    warningSoft: AppColors.warningSoft,
+    success: AppColors.success,
+    successSoft: AppColors.successSoft,
+    priorityHigh: AppColors.priorityHigh,
+    onPriorityHigh: AppColors.onPriorityHigh,
+    priorityMedium: AppColors.priorityMedium,
+    onPriorityMedium: AppColors.onPriorityMedium,
+    priorityLow: AppColors.priorityLow,
+    onPriorityLow: AppColors.onPriorityLow,
+    completion: AppColors.completion,
+    onCompletion: AppColors.onCompletion,
+  );
+
+  // DARK SEMANTIC COLORS
+
+  static const dark = AppSemanticColors(
+    primarySoft: AppColors.darkPrimarySoft,
+    selection: AppColors.darkSelection,
+    searchSurface: AppColors.darkSearchSurface,
+    lavender: AppColors.darkLavender,
+    avatarSurface: AppColors.darkAvatarSurface,
+    paleLavender: AppColors.darkPaleLavender,
+    progressTrack: AppColors.darkProgressTrack,
+    progressBackground: AppColors.darkProgressBackground,
+    doneSurface: AppColors.darkDoneSurface,
+    inputSurface: AppColors.darkInputSurface,
+    flowSurface: AppColors.darkFlowSurface,
+    danger: AppColors.darkDanger,
+    dangerSoft: AppColors.darkDangerSoft,
+    dangerSurface: AppColors.darkDangerSurface,
+    warning: AppColors.darkWarning,
+    warningSoft: AppColors.darkWarningSoft,
+    success: AppColors.darkSuccess,
+    successSoft: AppColors.darkSuccessSoft,
+    priorityHigh: AppColors.darkPriorityHigh,
+    onPriorityHigh: AppColors.darkOnPriorityHigh,
+    priorityMedium: AppColors.darkPriorityMedium,
+    onPriorityMedium: AppColors.darkOnPriorityMedium,
+    priorityLow: AppColors.darkPriorityLow,
+    onPriorityLow: AppColors.darkOnPriorityLow,
+    completion: AppColors.darkCompletion,
+    onCompletion: AppColors.darkOnCompletion,
+  );
+
+  // Retrieve semantic colors from the active theme.
+
+  static AppSemanticColors of(BuildContext context) {
+    return Theme.of(context).extension<AppSemanticColors>()!;
+  }
+
+  @override
+  AppSemanticColors copyWith({
+    Color? primarySoft,
+    Color? selection,
+    Color? searchSurface,
+    Color? lavender,
+    Color? avatarSurface,
+    Color? paleLavender,
+    Color? progressTrack,
+    Color? progressBackground,
+    Color? doneSurface,
+    Color? inputSurface,
+    Color? flowSurface,
+    Color? danger,
+    Color? dangerSoft,
+    Color? dangerSurface,
+    Color? warning,
+    Color? warningSoft,
+    Color? success,
+    Color? successSoft,
+    Color? priorityHigh,
+    Color? onPriorityHigh,
+    Color? priorityMedium,
+    Color? onPriorityMedium,
+    Color? priorityLow,
+    Color? onPriorityLow,
+    Color? completion,
+    Color? onCompletion,
+  }) {
+    return AppSemanticColors(
+      primarySoft: primarySoft ?? this.primarySoft,
+      selection: selection ?? this.selection,
+      searchSurface: searchSurface ?? this.searchSurface,
+      lavender: lavender ?? this.lavender,
+      avatarSurface: avatarSurface ?? this.avatarSurface,
+      paleLavender: paleLavender ?? this.paleLavender,
+      progressTrack: progressTrack ?? this.progressTrack,
+      progressBackground: progressBackground ?? this.progressBackground,
+      doneSurface: doneSurface ?? this.doneSurface,
+      inputSurface: inputSurface ?? this.inputSurface,
+      flowSurface: flowSurface ?? this.flowSurface,
+      danger: danger ?? this.danger,
+      dangerSoft: dangerSoft ?? this.dangerSoft,
+      dangerSurface: dangerSurface ?? this.dangerSurface,
+      warning: warning ?? this.warning,
+      warningSoft: warningSoft ?? this.warningSoft,
+      success: success ?? this.success,
+      successSoft: successSoft ?? this.successSoft,
+      priorityHigh: priorityHigh ?? this.priorityHigh,
+      onPriorityHigh: onPriorityHigh ?? this.onPriorityHigh,
+      priorityMedium: priorityMedium ?? this.priorityMedium,
+      onPriorityMedium: onPriorityMedium ?? this.onPriorityMedium,
+      priorityLow: priorityLow ?? this.priorityLow,
+      onPriorityLow: onPriorityLow ?? this.onPriorityLow,
+      completion: completion ?? this.completion,
+      onCompletion: onCompletion ?? this.onCompletion,
+    );
+  }
+
+  @override
+  AppSemanticColors lerp(ThemeExtension<AppSemanticColors>? other, double t) {
+    if (other is! AppSemanticColors) {
+      return this;
+    }
+
+    return AppSemanticColors(
+      primarySoft: Color.lerp(primarySoft, other.primarySoft, t)!,
+      selection: Color.lerp(selection, other.selection, t)!,
+      searchSurface: Color.lerp(searchSurface, other.searchSurface, t)!,
+      lavender: Color.lerp(lavender, other.lavender, t)!,
+      avatarSurface: Color.lerp(avatarSurface, other.avatarSurface, t)!,
+      paleLavender: Color.lerp(paleLavender, other.paleLavender, t)!,
+      progressTrack: Color.lerp(progressTrack, other.progressTrack, t)!,
+      progressBackground: Color.lerp(
+        progressBackground,
+        other.progressBackground,
+        t,
+      )!,
+      doneSurface: Color.lerp(doneSurface, other.doneSurface, t)!,
+      inputSurface: Color.lerp(inputSurface, other.inputSurface, t)!,
+      flowSurface: Color.lerp(flowSurface, other.flowSurface, t)!,
+      danger: Color.lerp(danger, other.danger, t)!,
+      dangerSoft: Color.lerp(dangerSoft, other.dangerSoft, t)!,
+      dangerSurface: Color.lerp(dangerSurface, other.dangerSurface, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
+      warningSoft: Color.lerp(warningSoft, other.warningSoft, t)!,
+      success: Color.lerp(success, other.success, t)!,
+      successSoft: Color.lerp(successSoft, other.successSoft, t)!,
+      priorityHigh: Color.lerp(priorityHigh, other.priorityHigh, t)!,
+      onPriorityHigh: Color.lerp(onPriorityHigh, other.onPriorityHigh, t)!,
+      priorityMedium: Color.lerp(priorityMedium, other.priorityMedium, t)!,
+      onPriorityMedium: Color.lerp(
+        onPriorityMedium,
+        other.onPriorityMedium,
+        t,
+      )!,
+      priorityLow: Color.lerp(priorityLow, other.priorityLow, t)!,
+      onPriorityLow: Color.lerp(onPriorityLow, other.onPriorityLow, t)!,
+      completion: Color.lerp(completion, other.completion, t)!,
+      onCompletion: Color.lerp(onCompletion, other.onCompletion, t)!,
+    );
+  }
+}
+
+// ==========================================
 // APPLICATION THEMES
 // ==========================================
 
@@ -44,6 +287,10 @@ abstract final class AppTheme {
   static ThemeData _build(Brightness brightness) {
     final isLight = brightness == Brightness.light;
 
+    final semanticColors = isLight
+        ? AppSemanticColors.light
+        : AppSemanticColors.dark;
+
     final colors =
         ColorScheme.fromSeed(
           seedColor: AppColors.primary,
@@ -51,11 +298,9 @@ abstract final class AppTheme {
         ).copyWith(
           primary: isLight ? AppColors.primary : AppColors.darkPrimary,
 
-          onPrimary: isLight ? Colors.white : AppColors.darkBackground,
+          onPrimary: isLight ? AppColors.surface : AppColors.darkBackground,
 
-          primaryContainer: isLight
-              ? AppColors.primarySoft
-              : AppColors.darkPrimarySoft,
+          primaryContainer: semanticColors.primarySoft,
 
           onPrimaryContainer: isLight
               ? AppColors.primary
@@ -73,7 +318,7 @@ abstract final class AppTheme {
 
           outline: isLight ? AppColors.border : AppColors.darkBorder,
 
-          error: isLight ? AppColors.danger : AppColors.darkDanger,
+          error: semanticColors.danger,
         );
 
     final background = isLight
@@ -86,12 +331,15 @@ abstract final class AppTheme {
       colorScheme: colors,
       scaffoldBackgroundColor: background,
 
+      // Register custom semantic colors.
+      extensions: <ThemeExtension<dynamic>>[semanticColors],
+
       // App Bar
       appBarTheme: AppBarTheme(
         backgroundColor: background,
         foregroundColor: colors.onSurface,
         elevation: 0,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: AppColors.transparent,
       ),
 
       // Cards
@@ -99,7 +347,7 @@ abstract final class AppTheme {
         color: colors.surface,
         margin: EdgeInsets.zero,
         elevation: 1,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: AppColors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.card),
         ),
@@ -108,16 +356,14 @@ abstract final class AppTheme {
       // Bottom Navigation Bar
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: colors.surface,
-        indicatorColor: isLight ? AppColors.selection : AppColors.darkSelection,
-        surfaceTintColor: Colors.transparent,
+        indicatorColor: semanticColors.selection,
+        surfaceTintColor: AppColors.transparent,
       ),
 
       // Input Fields
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isLight
-            ? AppColors.inputSurface
-            : AppColors.darkInputSurface,
+        fillColor: semanticColors.inputSurface,
 
         hintStyle: TextStyle(color: colors.onSurfaceVariant),
 
@@ -141,7 +387,7 @@ abstract final class AppTheme {
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.surface,
         modalBackgroundColor: colors.surface,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: AppColors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppRadii.sheet),
@@ -182,7 +428,7 @@ abstract final class AppDecorations {
 
       boxShadow: const [
         BoxShadow(
-          color: Color(0x08000000),
+          color: AppColors.cardShadow,
           blurRadius: 4,
           offset: Offset(0, 2),
         ),

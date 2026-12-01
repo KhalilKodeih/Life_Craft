@@ -42,7 +42,9 @@ class TranslationsAr with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$navigation$ar navigation = _Translations$navigation$ar._(_root);
 	@override late final _Translations$theme$ar theme = _Translations$theme$ar._(_root);
 	@override late final _Translations$language$ar language = _Translations$language$ar._(_root);
+	@override late final _Translations$growth$ar growth = _Translations$growth$ar._(_root);
 	@override late final _Translations$tasks$ar tasks = _Translations$tasks$ar._(_root);
+	@override late final _Translations$documents$ar documents = _Translations$documents$ar._(_root);
 }
 
 // Path: home
@@ -103,6 +105,16 @@ class _Translations$language$ar implements Translations$language$en {
 	@override String get changeLanguage => 'تغيير اللغة';
 }
 
+// Path: growth
+class _Translations$growth$ar implements Translations$growth$en {
+	_Translations$growth$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get comingSoon => 'قريبًا...';
+}
+
 // Path: tasks
 class _Translations$tasks$ar implements Translations$tasks$en {
 	_Translations$tasks$ar._(this._root);
@@ -127,8 +139,14 @@ class _Translations$tasks$ar implements Translations$tasks$en {
 	@override String get noMatchingTasksDescription => 'جرّب تغيير عوامل التصفية أو البحث.';
 	@override String get taskLoadError => 'تعذر تحميل المهام. حاول مرة أخرى.';
 	@override String get retry => 'إعادة المحاولة';
+	@override String get pastDateError => 'لا يمكن أن يكون تاريخ الاستحقاق في الماضي.';
 	@override late final _Translations$tasks$priorities$ar priorities = _Translations$tasks$priorities$ar._(_root);
 	@override String get category => 'الفئة / الوسوم';
+	@override String get addCategory => 'إضافة فئة';
+	@override String get categoryNameRequired => 'يرجى إدخال اسم الفئة';
+	@override String get addCategoryAction => 'إضافة';
+	@override String get categoryNameConflict => 'اسم الفئة محجوز أو موجود بالفعل';
+	@override String get categoryCreateError => 'تعذر إضافة الفئة';
 	@override late final _Translations$tasks$categories$ar categories = _Translations$tasks$categories$ar._(_root);
 	@override String get dueDate => 'تاريخ الاستحقاق';
 	@override String get dueTime => 'وقت الاستحقاق';
@@ -151,7 +169,55 @@ class _Translations$tasks$ar implements Translations$tasks$en {
 	@override String get reminderDescription => 'إشعار قبل 15 دقيقة';
 	@override String get saveTask => 'حفظ المهمة';
 	@override String get close => 'إغلاق';
+	@override String get overdue => 'متأخرة';
+	@override String daysOverdue({required Object days}) => 'عدد أيام التأخير: ${days}';
+	@override String get justOverdue => 'متأخرة للتو';
+	@override String get oneMinuteOverdue => 'متأخرة دقيقة واحدة';
+	@override String minutesOverdue({required Object minutes}) => 'مدة التأخير بالدقائق: ${minutes}';
+	@override String get oneHourOverdue => 'متأخرة ساعة واحدة';
+	@override String hoursOverdue({required Object hours}) => 'مدة التأخير بالساعات: ${hours}';
+	@override String get oneDayOverdue => 'متأخرة يومًا واحدًا';
 	@override late final _Translations$tasks$filters$ar filters = _Translations$tasks$filters$ar._(_root);
+}
+
+// Path: documents
+class _Translations$documents$ar implements Translations$documents$en {
+	_Translations$documents$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'المستندات';
+	@override String get myDocuments => 'مستنداتي';
+	@override String documentCount({required Object count, required Object total}) => '${count} من أصل ${total}';
+	@override String get addDocument => 'إضافة مستند';
+	@override String get addNewDocument => 'إضافة مستند جديد';
+	@override String get editDocument => 'تعديل المستند';
+	@override String get deleteDocument => 'حذف المستند';
+	@override String get renewDocument => 'تجديد المستند';
+	@override String get viewDocument => 'عرض المستند';
+	@override String get documentTitle => 'عنوان المستند';
+	@override String get documentTitleHint => 'أدخل عنوان المستند...';
+	@override String get documentNumber => 'رقم المستند';
+	@override String get documentNumberHint => 'أدخل رقم المستند (اختياري)';
+	@override String get category => 'التصنيف';
+	@override String get optional => 'اختياري';
+	@override late final _Translations$documents$actions$ar actions = _Translations$documents$actions$ar._(_root);
+	@override late final _Translations$documents$storage$ar storage = _Translations$documents$storage$ar._(_root);
+	@override late final _Translations$documents$search$ar search = _Translations$documents$search$ar._(_root);
+	@override late final _Translations$documents$filters$ar filters = _Translations$documents$filters$ar._(_root);
+	@override late final _Translations$documents$categories$ar categories = _Translations$documents$categories$ar._(_root);
+	@override late final _Translations$documents$categoryManagement$ar categoryManagement = _Translations$documents$categoryManagement$ar._(_root);
+	@override late final _Translations$documents$expiry$ar expiry = _Translations$documents$expiry$ar._(_root);
+	@override late final _Translations$documents$reminders$ar reminders = _Translations$documents$reminders$ar._(_root);
+	@override late final _Translations$documents$filePicker$ar filePicker = _Translations$documents$filePicker$ar._(_root);
+	@override late final _Translations$documents$forms$ar forms = _Translations$documents$forms$ar._(_root);
+	@override late final _Translations$documents$renewal$ar renewal = _Translations$documents$renewal$ar._(_root);
+	@override late final _Translations$documents$emptyStates$ar emptyStates = _Translations$documents$emptyStates$ar._(_root);
+	@override late final _Translations$documents$dialogs$ar dialogs = _Translations$documents$dialogs$ar._(_root);
+	@override late final _Translations$documents$validation$ar validation = _Translations$documents$validation$ar._(_root);
+	@override late final _Translations$documents$messages$ar messages = _Translations$documents$messages$ar._(_root);
+	@override late final _Translations$documents$errors$ar errors = _Translations$documents$errors$ar._(_root);
 }
 
 // Path: home.quickActions
@@ -208,6 +274,333 @@ class _Translations$tasks$filters$ar implements Translations$tasks$filters$en {
 	@override String get lowPriority => 'أولوية منخفضة';
 }
 
+// Path: documents.actions
+class _Translations$documents$actions$ar implements Translations$documents$actions$en {
+	_Translations$documents$actions$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get add => 'إضافة';
+	@override String get save => 'حفظ';
+	@override String get saveDocument => 'حفظ المستند';
+	@override String get saveChanges => 'حفظ التغييرات';
+	@override String get saveRenewedDocument => 'حفظ المستند المجدد';
+	@override String get cancel => 'إلغاء';
+	@override String get close => 'إغلاق';
+	@override String get delete => 'حذف';
+	@override String get edit => 'تعديل';
+	@override String get view => 'عرض';
+	@override String get renew => 'تجديد';
+	@override String get rename => 'إعادة التسمية';
+	@override String get remove => 'إزالة';
+	@override String get replace => 'استبدال';
+	@override String get done => 'تم';
+	@override String get manage => 'إدارة';
+	@override String get retry => 'إعادة المحاولة';
+	@override String get clearFilters => 'إلغاء عوامل التصفية';
+	@override String get clearSearch => 'مسح البحث';
+}
+
+// Path: documents.storage
+class _Translations$documents$storage$ar implements Translations$documents$storage$en {
+	_Translations$documents$storage$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'تخزين المستندات';
+	@override String get vaultTitle => 'خزانة المستندات';
+	@override String get vaultDescription => 'مستنداتك المهمة في مكان واحد';
+	@override String get offlineStatus => 'محفوظة محليًا · متاحة دون إنترنت';
+	@override String get localStorage => 'التخزين المحلي';
+	@override String get storedLocally => 'محفوظة محليًا على جهازك';
+	@override String get offlineAccess => 'متاحة دون اتصال بالإنترنت';
+	@override String get totalDocuments => 'إجمالي المستندات';
+	@override String get storageUsed => 'المساحة المستخدمة';
+	@override String get files => 'الملفات';
+	@override String get bytes => 'بايت';
+	@override String get kilobytes => 'ك.ب';
+	@override String get megabytes => 'م.ب';
+	@override String get gigabytes => 'ج.ب';
+}
+
+// Path: documents.search
+class _Translations$documents$search$ar implements Translations$documents$search$en {
+	_Translations$documents$search$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get hint => 'ابحث في المستندات...';
+	@override String get description => 'ابحث بالعنوان أو التصنيف أو اسم الملف أو رقم المستند';
+}
+
+// Path: documents.filters
+class _Translations$documents$filters$ar implements Translations$documents$filters$en {
+	_Translations$documents$filters$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get all => 'الكل';
+	@override String get valid => 'سارية';
+	@override String get expiring => 'تنتهي قريبًا';
+	@override String get expired => 'منتهية';
+	@override String get noExpiry => 'دون انتهاء';
+	@override String get allCategories => 'جميع التصنيفات';
+	@override String get categories => 'التصنيفات';
+}
+
+// Path: documents.categories
+class _Translations$documents$categories$ar implements Translations$documents$categories$en {
+	_Translations$documents$categories$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get personal => 'شخصية';
+	@override String get health => 'صحية';
+	@override String get identity => 'الهوية';
+	@override String get vehicle => 'المركبات';
+	@override String get education => 'تعليمية';
+	@override String get employment => 'وظيفية';
+	@override String get financial => 'مالية';
+	@override String get legal => 'قانونية';
+	@override String get other => 'أخرى';
+}
+
+// Path: documents.categoryManagement
+class _Translations$documents$categoryManagement$ar implements Translations$documents$categoryManagement$en {
+	_Translations$documents$categoryManagement$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'إدارة التصنيفات';
+	@override String get subtitle => 'نظّم تصنيفات مستنداتك';
+	@override String get defaultCategories => 'التصنيفات الافتراضية';
+	@override String get customCategories => 'التصنيفات المخصصة';
+	@override String get addCategory => 'إضافة تصنيف';
+	@override String get renameCategory => 'إعادة تسمية التصنيف';
+	@override String get deleteCategory => 'حذف التصنيف';
+	@override String get categoryName => 'اسم التصنيف';
+	@override String get categoryNameHint => 'أدخل اسم التصنيف...';
+	@override String get newCategoryName => 'اسم التصنيف الجديد';
+	@override String get currentCategoryName => 'اسم التصنيف الحالي';
+	@override String get noCustomCategories => 'لا توجد تصنيفات مخصصة';
+	@override String get noCustomCategoriesDescription => 'أنشئ تصنيفاتك الخاصة لتنظيم مستنداتك.';
+	@override String get defaultCategoryProtected => 'لا يمكن إعادة تسمية التصنيفات الافتراضية أو حذفها.';
+	@override String documentCount({required Object count}) => 'عدد المستندات: ${count}';
+	@override String get documentCountUnavailable => 'عدد المستندات غير متاح';
+	@override String get renameDescription => 'سيتم تحديث جميع المستندات ضمن هذا التصنيف تلقائيًا.';
+	@override String get deleteDescription => 'سيتم نقل مستندات التصنيفات المحذوفة إلى تصنيف أخرى.';
+	@override String deleteConfirmation({required Object name}) => 'هل أنت متأكد من حذف التصنيف "${name}"؟';
+	@override String moveDocuments({required Object count}) => 'عدد المستندات التي ستُنقل إلى تصنيف أخرى: ${count}';
+	@override String get filesPreserved => 'لن يتم حذف مستنداتك أو ملفاتك.';
+	@override String get categoryCreated => 'تم إنشاء التصنيف بنجاح.';
+	@override String get categoryRenamed => 'تمت إعادة تسمية التصنيف بنجاح.';
+	@override String get categoryDeleted => 'تم حذف التصنيف بنجاح.';
+	@override String get loadError => 'تعذر تحميل التصنيفات.';
+	@override String get createError => 'تعذر إنشاء التصنيف.';
+	@override String get renameError => 'تعذر إكمال إعادة تسمية التصنيف.';
+	@override String get deleteError => 'تعذر إكمال حذف التصنيف.';
+	@override String get operationError => 'تعذر إكمال العملية. تحقق من التصنيفات والمستندات.';
+	@override String get renameRetry => 'تحقق من مستنداتك وأعد المحاولة باستخدام اسم التصنيف نفسه.';
+}
+
+// Path: documents.expiry
+class _Translations$documents$expiry$ar implements Translations$documents$expiry$en {
+	_Translations$documents$expiry$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get issueDate => 'تاريخ الإصدار';
+	@override String get expiryDate => 'تاريخ انتهاء الصلاحية';
+	@override String get selectIssueDate => 'اختر تاريخ الإصدار';
+	@override String get selectExpiryDate => 'اختر تاريخ انتهاء الصلاحية';
+	@override String get hasExpiry => 'له تاريخ انتهاء صلاحية';
+	@override String get hasExpiryDescription => 'تابع تاريخ انتهاء صلاحية هذا المستند';
+	@override String get noExpiryDate => 'دون تاريخ انتهاء صلاحية';
+	@override String get valid => 'ساري الصلاحية';
+	@override String get expiringSoon => 'ينتهي قريبًا';
+	@override String get expired => 'منتهي الصلاحية';
+	@override String get expiresToday => 'تنتهي صلاحيته اليوم';
+	@override String get expiresTomorrow => 'تنتهي صلاحيته غدًا';
+	@override String expiresInDays({required Object days}) => 'الأيام المتبقية لانتهاء الصلاحية: ${days}';
+	@override String get expiredYesterday => 'انتهت صلاحيته أمس';
+	@override String expiredDaysAgo({required Object days}) => 'الأيام منذ انتهاء الصلاحية: ${days}';
+	@override String get expiredDocumentAlert => 'لديك مستند منتهي الصلاحية';
+	@override String expiredDocumentsAlert({required Object count}) => 'عدد المستندات منتهية الصلاحية: ${count}';
+	@override String get alertDescription => 'راجع مستنداتك منتهية الصلاحية وقم بتجديدها.';
+	@override String get viewExpired => 'عرض المستندات المنتهية';
+	@override String get clearDate => 'إزالة التاريخ';
+}
+
+// Path: documents.reminders
+class _Translations$documents$reminders$ar implements Translations$documents$reminders$en {
+	_Translations$documents$reminders$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'تذكير بانتهاء الصلاحية';
+	@override String get enable => 'تفعيل التذكير';
+	@override String get description => 'فعّل التذكيرات بتاريخ انتهاء صلاحية هذا المستند.';
+	@override String get enabled => 'التذكير مفعّل';
+	@override String get disabled => 'التذكير غير مفعّل';
+	@override String get notificationPending => 'تم حفظ إعداد التذكير. الإشعارات غير متاحة بعد.';
+}
+
+// Path: documents.filePicker
+class _Translations$documents$filePicker$ar implements Translations$documents$filePicker$en {
+	_Translations$documents$filePicker$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'ملف المستند';
+	@override String get uploadFile => 'رفع مستند';
+	@override String get browseFiles => 'تصفح الملفات';
+	@override String get capturePhoto => 'التقاط صورة';
+	@override String get replaceFile => 'استبدال الملف';
+	@override String get removeFile => 'إزالة الملف';
+	@override String get selectedFile => 'الملف المحدد';
+	@override String get fileSelected => 'تم اختيار الملف بنجاح';
+	@override String get supportedFormats => 'PDF, JPG, JPEG, PNG';
+	@override String maximumSize({required Object size}) => 'الحد الأقصى لحجم الملف: ${size} م.ب';
+	@override String get uploadDescription => 'اختر ملفًا أو التقط صورة';
+	@override String get loading => 'جارٍ معالجة الملف...';
+	@override String get existingFile => 'الملف الحالي';
+	@override String get readOnlyFile => 'سيبقى الملف الأصلي دون تغيير.';
+	@override String get fileType => 'نوع الملف';
+	@override String get fileSize => 'حجم الملف';
+}
+
+// Path: documents.forms
+class _Translations$documents$forms$ar implements Translations$documents$forms$en {
+	_Translations$documents$forms$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get addSubtitle => 'نظّم مستنداتك المهمة وتابعها.';
+	@override String get editSubtitle => 'حدّث معلومات مستندك.';
+	@override String get renewSubtitle => 'أضف نسخة مجددة من مستندك.';
+	@override String get documentDetails => 'تفاصيل المستند';
+	@override String get expiryDetails => 'تفاصيل انتهاء الصلاحية';
+	@override String get saving => 'جارٍ الحفظ...';
+	@override String get updating => 'جارٍ التحديث...';
+	@override String get processing => 'جارٍ المعالجة...';
+}
+
+// Path: documents.renewal
+class _Translations$documents$renewal$ar implements Translations$documents$renewal$en {
+	_Translations$documents$renewal$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'تجديد المستند';
+	@override String get description => 'اختر كيفية التعامل مع المستند السابق.';
+	@override String get previousDocument => 'المستند السابق';
+	@override String get replacePrevious => 'استبدال المستند السابق';
+	@override String get replaceDescription => 'إزالة المستند السابق بعد حفظ المستند المجدد.';
+	@override String get keepBoth => 'الاحتفاظ بالمستندين';
+	@override String get keepBothDescription => 'احتفظ بالمستند السابق واحفظ النسخة المجددة بشكل منفصل.';
+	@override String get recommended => 'موصى به';
+	@override String get safetyMessage => 'سيبقى المستند السابق متاحًا حتى يتم حفظ المستند المجدد بنجاح.';
+	@override String get replaceBanner => 'سيتم إزالة المستند السابق بعد حفظ المستند الجديد.';
+	@override String get keepBothBanner => 'سيتم الاحتفاظ بنسختي المستند.';
+	@override String get renewedSaved => 'تم حفظ المستند المجدد بنجاح.';
+	@override String get previousRemovalError => 'تم حفظ المستند المجدد، ولكن تعذر إكمال إزالة المستند السابق.';
+	@override String get retryRemoval => 'إعادة محاولة الإزالة';
+}
+
+// Path: documents.emptyStates
+class _Translations$documents$emptyStates$ar implements Translations$documents$emptyStates$en {
+	_Translations$documents$emptyStates$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get noDocuments => 'لا توجد مستندات بعد';
+	@override String get noDocumentsDescription => 'أضف مستندك الأول للبدء بتنظيم ملفاتك المهمة.';
+	@override String get noMatchingDocuments => 'لا توجد مستندات مطابقة';
+	@override String get noMatchingDescription => 'جرّب تغيير البحث أو عوامل التصفية.';
+}
+
+// Path: documents.dialogs
+class _Translations$documents$dialogs$ar implements Translations$documents$dialogs$en {
+	_Translations$documents$dialogs$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get deleteTitle => 'حذف المستند؟';
+	@override String deleteMessage({required Object title}) => 'هل أنت متأكد من حذف المستند "${title}"؟';
+	@override String get irreversibleAction => 'لا يمكن التراجع عن هذا الإجراء.';
+}
+
+// Path: documents.validation
+class _Translations$documents$validation$ar implements Translations$documents$validation$en {
+	_Translations$documents$validation$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titleRequired => 'يرجى إدخال عنوان المستند.';
+	@override String get categoryRequired => 'يرجى اختيار تصنيف.';
+	@override String get categoryNameRequired => 'يرجى إدخال اسم التصنيف.';
+	@override String get categoryNameConflict => 'اسم التصنيف محجوز أو موجود بالفعل.';
+	@override String get categoryNameUnchanged => 'يرجى إدخال اسم تصنيف مختلف.';
+	@override String get categoryNotFound => 'التصنيف غير موجود.';
+	@override String get fileRequired => 'يرجى اختيار ملف المستند.';
+	@override String get expiryDateRequired => 'يرجى اختيار تاريخ انتهاء الصلاحية.';
+	@override String get invalidExpiryDate => 'لا يمكن أن يسبق تاريخ انتهاء الصلاحية تاريخ الإصدار.';
+	@override String get invalidIssueDate => 'لا يمكن أن يكون تاريخ الإصدار في المستقبل.';
+	@override String get unsupportedFileType => 'صيغة الملف غير مدعومة.';
+	@override String get fileTooLarge => 'يتجاوز حجم الملف الحد الأقصى المسموح به.';
+	@override String get emptyFile => 'الملف المحدد فارغ.';
+}
+
+// Path: documents.messages
+class _Translations$documents$messages$ar implements Translations$documents$messages$en {
+	_Translations$documents$messages$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get saved => 'تم حفظ المستند بنجاح.';
+	@override String get updated => 'تم تحديث المستند بنجاح.';
+	@override String get deleted => 'تم حذف المستند بنجاح.';
+	@override String get renewed => 'تم حفظ المستند المجدد بنجاح.';
+}
+
+// Path: documents.errors
+class _Translations$documents$errors$ar implements Translations$documents$errors$en {
+	_Translations$documents$errors$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get loadError => 'تعذر تحميل المستندات';
+	@override String get loadErrorDescription => 'يرجى محاولة إعادة فتح صفحة المستندات.';
+	@override String get saveError => 'تعذر حفظ المستند. يرجى المحاولة مرة أخرى.';
+	@override String get updateError => 'تعذر تحديث المستند. يرجى المحاولة مرة أخرى.';
+	@override String get deleteError => 'تعذر إكمال الحذف. تحقق من قائمة المستندات.';
+	@override String get openError => 'تعذر فتح المستند.';
+	@override String get filePickError => 'تعذر اختيار الملف.';
+	@override String get cameraError => 'تعذر التقاط الصورة.';
+	@override String get fileAccessError => 'تعذر الوصول إلى الملف المحدد.';
+	@override String get fileRemoveError => 'تعذر إزالة الملف المحدد.';
+	@override String get cleanupError => 'تعذر تنظيف الملفات المؤقتة. يرجى المحاولة مرة أخرى.';
+	@override String get saveUncertain => 'تعذر التأكد من حفظ المستند. أغلق هذه النافذة وتحقق من قائمة المستندات.';
+	@override String get updateUncertain => 'تعذر التأكد من تحديث المستند. يرجى التحقق من قائمة المستندات.';
+	@override String get generalError => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.';
+}
+
 /// The flat map containing all translations for locale <ar>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -240,6 +633,7 @@ extension on TranslationsAr {
 			'theme.system' => 'النظام',
 			'theme.changeTheme' => 'تغيير المظهر',
 			'language.changeLanguage' => 'تغيير اللغة',
+			'growth.comingSoon' => 'قريبًا...',
 			'tasks.addTask' => 'إضافة مهمة',
 			'tasks.addNewTask' => 'إضافة مهمة جديدة',
 			'tasks.taskTitle' => 'عنوان المهمة',
@@ -257,10 +651,16 @@ extension on TranslationsAr {
 			'tasks.noMatchingTasksDescription' => 'جرّب تغيير عوامل التصفية أو البحث.',
 			'tasks.taskLoadError' => 'تعذر تحميل المهام. حاول مرة أخرى.',
 			'tasks.retry' => 'إعادة المحاولة',
+			'tasks.pastDateError' => 'لا يمكن أن يكون تاريخ الاستحقاق في الماضي.',
 			'tasks.priorities.low' => 'منخفضة',
 			'tasks.priorities.medium' => 'متوسطة',
 			'tasks.priorities.high' => 'عالية',
 			'tasks.category' => 'الفئة / الوسوم',
+			'tasks.addCategory' => 'إضافة فئة',
+			'tasks.categoryNameRequired' => 'يرجى إدخال اسم الفئة',
+			'tasks.addCategoryAction' => 'إضافة',
+			'tasks.categoryNameConflict' => 'اسم الفئة محجوز أو موجود بالفعل',
+			'tasks.categoryCreateError' => 'تعذر إضافة الفئة',
 			'tasks.categories.work' => 'العمل',
 			'tasks.categories.study' => 'الدراسة',
 			'tasks.categories.health' => 'الصحة',
@@ -287,6 +687,14 @@ extension on TranslationsAr {
 			'tasks.reminderDescription' => 'إشعار قبل 15 دقيقة',
 			'tasks.saveTask' => 'حفظ المهمة',
 			'tasks.close' => 'إغلاق',
+			'tasks.overdue' => 'متأخرة',
+			'tasks.daysOverdue' => ({required Object days}) => 'عدد أيام التأخير: ${days}',
+			'tasks.justOverdue' => 'متأخرة للتو',
+			'tasks.oneMinuteOverdue' => 'متأخرة دقيقة واحدة',
+			'tasks.minutesOverdue' => ({required Object minutes}) => 'مدة التأخير بالدقائق: ${minutes}',
+			'tasks.oneHourOverdue' => 'متأخرة ساعة واحدة',
+			'tasks.hoursOverdue' => ({required Object hours}) => 'مدة التأخير بالساعات: ${hours}',
+			'tasks.oneDayOverdue' => 'متأخرة يومًا واحدًا',
 			'tasks.filters.today' => 'اليوم',
 			'tasks.filters.all' => 'الكل',
 			'tasks.filters.upcoming' => 'القادمة',
@@ -294,6 +702,204 @@ extension on TranslationsAr {
 			'tasks.filters.highPriority' => 'أولوية عالية',
 			'tasks.filters.mediumPriority' => 'أولوية متوسطة',
 			'tasks.filters.lowPriority' => 'أولوية منخفضة',
+			'documents.title' => 'المستندات',
+			'documents.myDocuments' => 'مستنداتي',
+			'documents.documentCount' => ({required Object count, required Object total}) => '${count} من أصل ${total}',
+			'documents.addDocument' => 'إضافة مستند',
+			'documents.addNewDocument' => 'إضافة مستند جديد',
+			'documents.editDocument' => 'تعديل المستند',
+			'documents.deleteDocument' => 'حذف المستند',
+			'documents.renewDocument' => 'تجديد المستند',
+			'documents.viewDocument' => 'عرض المستند',
+			'documents.documentTitle' => 'عنوان المستند',
+			'documents.documentTitleHint' => 'أدخل عنوان المستند...',
+			'documents.documentNumber' => 'رقم المستند',
+			'documents.documentNumberHint' => 'أدخل رقم المستند (اختياري)',
+			'documents.category' => 'التصنيف',
+			'documents.optional' => 'اختياري',
+			'documents.actions.add' => 'إضافة',
+			'documents.actions.save' => 'حفظ',
+			'documents.actions.saveDocument' => 'حفظ المستند',
+			'documents.actions.saveChanges' => 'حفظ التغييرات',
+			'documents.actions.saveRenewedDocument' => 'حفظ المستند المجدد',
+			'documents.actions.cancel' => 'إلغاء',
+			'documents.actions.close' => 'إغلاق',
+			'documents.actions.delete' => 'حذف',
+			'documents.actions.edit' => 'تعديل',
+			'documents.actions.view' => 'عرض',
+			'documents.actions.renew' => 'تجديد',
+			'documents.actions.rename' => 'إعادة التسمية',
+			'documents.actions.remove' => 'إزالة',
+			'documents.actions.replace' => 'استبدال',
+			'documents.actions.done' => 'تم',
+			'documents.actions.manage' => 'إدارة',
+			'documents.actions.retry' => 'إعادة المحاولة',
+			'documents.actions.clearFilters' => 'إلغاء عوامل التصفية',
+			'documents.actions.clearSearch' => 'مسح البحث',
+			'documents.storage.title' => 'تخزين المستندات',
+			'documents.storage.vaultTitle' => 'خزانة المستندات',
+			'documents.storage.vaultDescription' => 'مستنداتك المهمة في مكان واحد',
+			'documents.storage.offlineStatus' => 'محفوظة محليًا · متاحة دون إنترنت',
+			'documents.storage.localStorage' => 'التخزين المحلي',
+			'documents.storage.storedLocally' => 'محفوظة محليًا على جهازك',
+			'documents.storage.offlineAccess' => 'متاحة دون اتصال بالإنترنت',
+			'documents.storage.totalDocuments' => 'إجمالي المستندات',
+			'documents.storage.storageUsed' => 'المساحة المستخدمة',
+			'documents.storage.files' => 'الملفات',
+			'documents.storage.bytes' => 'بايت',
+			'documents.storage.kilobytes' => 'ك.ب',
+			'documents.storage.megabytes' => 'م.ب',
+			'documents.storage.gigabytes' => 'ج.ب',
+			'documents.search.hint' => 'ابحث في المستندات...',
+			'documents.search.description' => 'ابحث بالعنوان أو التصنيف أو اسم الملف أو رقم المستند',
+			'documents.filters.all' => 'الكل',
+			'documents.filters.valid' => 'سارية',
+			'documents.filters.expiring' => 'تنتهي قريبًا',
+			'documents.filters.expired' => 'منتهية',
+			'documents.filters.noExpiry' => 'دون انتهاء',
+			'documents.filters.allCategories' => 'جميع التصنيفات',
+			'documents.filters.categories' => 'التصنيفات',
+			'documents.categories.personal' => 'شخصية',
+			'documents.categories.health' => 'صحية',
+			'documents.categories.identity' => 'الهوية',
+			'documents.categories.vehicle' => 'المركبات',
+			'documents.categories.education' => 'تعليمية',
+			'documents.categories.employment' => 'وظيفية',
+			'documents.categories.financial' => 'مالية',
+			'documents.categories.legal' => 'قانونية',
+			'documents.categories.other' => 'أخرى',
+			'documents.categoryManagement.title' => 'إدارة التصنيفات',
+			'documents.categoryManagement.subtitle' => 'نظّم تصنيفات مستنداتك',
+			'documents.categoryManagement.defaultCategories' => 'التصنيفات الافتراضية',
+			'documents.categoryManagement.customCategories' => 'التصنيفات المخصصة',
+			'documents.categoryManagement.addCategory' => 'إضافة تصنيف',
+			'documents.categoryManagement.renameCategory' => 'إعادة تسمية التصنيف',
+			'documents.categoryManagement.deleteCategory' => 'حذف التصنيف',
+			'documents.categoryManagement.categoryName' => 'اسم التصنيف',
+			'documents.categoryManagement.categoryNameHint' => 'أدخل اسم التصنيف...',
+			'documents.categoryManagement.newCategoryName' => 'اسم التصنيف الجديد',
+			'documents.categoryManagement.currentCategoryName' => 'اسم التصنيف الحالي',
+			'documents.categoryManagement.noCustomCategories' => 'لا توجد تصنيفات مخصصة',
+			'documents.categoryManagement.noCustomCategoriesDescription' => 'أنشئ تصنيفاتك الخاصة لتنظيم مستنداتك.',
+			'documents.categoryManagement.defaultCategoryProtected' => 'لا يمكن إعادة تسمية التصنيفات الافتراضية أو حذفها.',
+			'documents.categoryManagement.documentCount' => ({required Object count}) => 'عدد المستندات: ${count}',
+			'documents.categoryManagement.documentCountUnavailable' => 'عدد المستندات غير متاح',
+			'documents.categoryManagement.renameDescription' => 'سيتم تحديث جميع المستندات ضمن هذا التصنيف تلقائيًا.',
+			'documents.categoryManagement.deleteDescription' => 'سيتم نقل مستندات التصنيفات المحذوفة إلى تصنيف أخرى.',
+			'documents.categoryManagement.deleteConfirmation' => ({required Object name}) => 'هل أنت متأكد من حذف التصنيف "${name}"؟',
+			'documents.categoryManagement.moveDocuments' => ({required Object count}) => 'عدد المستندات التي ستُنقل إلى تصنيف أخرى: ${count}',
+			'documents.categoryManagement.filesPreserved' => 'لن يتم حذف مستنداتك أو ملفاتك.',
+			'documents.categoryManagement.categoryCreated' => 'تم إنشاء التصنيف بنجاح.',
+			'documents.categoryManagement.categoryRenamed' => 'تمت إعادة تسمية التصنيف بنجاح.',
+			'documents.categoryManagement.categoryDeleted' => 'تم حذف التصنيف بنجاح.',
+			'documents.categoryManagement.loadError' => 'تعذر تحميل التصنيفات.',
+			'documents.categoryManagement.createError' => 'تعذر إنشاء التصنيف.',
+			'documents.categoryManagement.renameError' => 'تعذر إكمال إعادة تسمية التصنيف.',
+			'documents.categoryManagement.deleteError' => 'تعذر إكمال حذف التصنيف.',
+			'documents.categoryManagement.operationError' => 'تعذر إكمال العملية. تحقق من التصنيفات والمستندات.',
+			'documents.categoryManagement.renameRetry' => 'تحقق من مستنداتك وأعد المحاولة باستخدام اسم التصنيف نفسه.',
+			'documents.expiry.issueDate' => 'تاريخ الإصدار',
+			'documents.expiry.expiryDate' => 'تاريخ انتهاء الصلاحية',
+			'documents.expiry.selectIssueDate' => 'اختر تاريخ الإصدار',
+			'documents.expiry.selectExpiryDate' => 'اختر تاريخ انتهاء الصلاحية',
+			'documents.expiry.hasExpiry' => 'له تاريخ انتهاء صلاحية',
+			'documents.expiry.hasExpiryDescription' => 'تابع تاريخ انتهاء صلاحية هذا المستند',
+			'documents.expiry.noExpiryDate' => 'دون تاريخ انتهاء صلاحية',
+			'documents.expiry.valid' => 'ساري الصلاحية',
+			'documents.expiry.expiringSoon' => 'ينتهي قريبًا',
+			'documents.expiry.expired' => 'منتهي الصلاحية',
+			'documents.expiry.expiresToday' => 'تنتهي صلاحيته اليوم',
+			'documents.expiry.expiresTomorrow' => 'تنتهي صلاحيته غدًا',
+			'documents.expiry.expiresInDays' => ({required Object days}) => 'الأيام المتبقية لانتهاء الصلاحية: ${days}',
+			'documents.expiry.expiredYesterday' => 'انتهت صلاحيته أمس',
+			'documents.expiry.expiredDaysAgo' => ({required Object days}) => 'الأيام منذ انتهاء الصلاحية: ${days}',
+			'documents.expiry.expiredDocumentAlert' => 'لديك مستند منتهي الصلاحية',
+			'documents.expiry.expiredDocumentsAlert' => ({required Object count}) => 'عدد المستندات منتهية الصلاحية: ${count}',
+			'documents.expiry.alertDescription' => 'راجع مستنداتك منتهية الصلاحية وقم بتجديدها.',
+			'documents.expiry.viewExpired' => 'عرض المستندات المنتهية',
+			'documents.expiry.clearDate' => 'إزالة التاريخ',
+			'documents.reminders.title' => 'تذكير بانتهاء الصلاحية',
+			'documents.reminders.enable' => 'تفعيل التذكير',
+			'documents.reminders.description' => 'فعّل التذكيرات بتاريخ انتهاء صلاحية هذا المستند.',
+			'documents.reminders.enabled' => 'التذكير مفعّل',
+			'documents.reminders.disabled' => 'التذكير غير مفعّل',
+			'documents.reminders.notificationPending' => 'تم حفظ إعداد التذكير. الإشعارات غير متاحة بعد.',
+			'documents.filePicker.title' => 'ملف المستند',
+			'documents.filePicker.uploadFile' => 'رفع مستند',
+			'documents.filePicker.browseFiles' => 'تصفح الملفات',
+			'documents.filePicker.capturePhoto' => 'التقاط صورة',
+			'documents.filePicker.replaceFile' => 'استبدال الملف',
+			'documents.filePicker.removeFile' => 'إزالة الملف',
+			'documents.filePicker.selectedFile' => 'الملف المحدد',
+			'documents.filePicker.fileSelected' => 'تم اختيار الملف بنجاح',
+			'documents.filePicker.supportedFormats' => 'PDF, JPG, JPEG, PNG',
+			'documents.filePicker.maximumSize' => ({required Object size}) => 'الحد الأقصى لحجم الملف: ${size} م.ب',
+			'documents.filePicker.uploadDescription' => 'اختر ملفًا أو التقط صورة',
+			'documents.filePicker.loading' => 'جارٍ معالجة الملف...',
+			'documents.filePicker.existingFile' => 'الملف الحالي',
+			'documents.filePicker.readOnlyFile' => 'سيبقى الملف الأصلي دون تغيير.',
+			'documents.filePicker.fileType' => 'نوع الملف',
+			'documents.filePicker.fileSize' => 'حجم الملف',
+			'documents.forms.addSubtitle' => 'نظّم مستنداتك المهمة وتابعها.',
+			'documents.forms.editSubtitle' => 'حدّث معلومات مستندك.',
+			'documents.forms.renewSubtitle' => 'أضف نسخة مجددة من مستندك.',
+			'documents.forms.documentDetails' => 'تفاصيل المستند',
+			'documents.forms.expiryDetails' => 'تفاصيل انتهاء الصلاحية',
+			'documents.forms.saving' => 'جارٍ الحفظ...',
+			'documents.forms.updating' => 'جارٍ التحديث...',
+			'documents.forms.processing' => 'جارٍ المعالجة...',
+			'documents.renewal.title' => 'تجديد المستند',
+			'documents.renewal.description' => 'اختر كيفية التعامل مع المستند السابق.',
+			'documents.renewal.previousDocument' => 'المستند السابق',
+			'documents.renewal.replacePrevious' => 'استبدال المستند السابق',
+			'documents.renewal.replaceDescription' => 'إزالة المستند السابق بعد حفظ المستند المجدد.',
+			'documents.renewal.keepBoth' => 'الاحتفاظ بالمستندين',
+			'documents.renewal.keepBothDescription' => 'احتفظ بالمستند السابق واحفظ النسخة المجددة بشكل منفصل.',
+			'documents.renewal.recommended' => 'موصى به',
+			'documents.renewal.safetyMessage' => 'سيبقى المستند السابق متاحًا حتى يتم حفظ المستند المجدد بنجاح.',
+			'documents.renewal.replaceBanner' => 'سيتم إزالة المستند السابق بعد حفظ المستند الجديد.',
+			'documents.renewal.keepBothBanner' => 'سيتم الاحتفاظ بنسختي المستند.',
+			'documents.renewal.renewedSaved' => 'تم حفظ المستند المجدد بنجاح.',
+			'documents.renewal.previousRemovalError' => 'تم حفظ المستند المجدد، ولكن تعذر إكمال إزالة المستند السابق.',
+			'documents.renewal.retryRemoval' => 'إعادة محاولة الإزالة',
+			'documents.emptyStates.noDocuments' => 'لا توجد مستندات بعد',
+			'documents.emptyStates.noDocumentsDescription' => 'أضف مستندك الأول للبدء بتنظيم ملفاتك المهمة.',
+			'documents.emptyStates.noMatchingDocuments' => 'لا توجد مستندات مطابقة',
+			'documents.emptyStates.noMatchingDescription' => 'جرّب تغيير البحث أو عوامل التصفية.',
+			'documents.dialogs.deleteTitle' => 'حذف المستند؟',
+			'documents.dialogs.deleteMessage' => ({required Object title}) => 'هل أنت متأكد من حذف المستند "${title}"؟',
+			'documents.dialogs.irreversibleAction' => 'لا يمكن التراجع عن هذا الإجراء.',
+			'documents.validation.titleRequired' => 'يرجى إدخال عنوان المستند.',
+			'documents.validation.categoryRequired' => 'يرجى اختيار تصنيف.',
+			'documents.validation.categoryNameRequired' => 'يرجى إدخال اسم التصنيف.',
+			'documents.validation.categoryNameConflict' => 'اسم التصنيف محجوز أو موجود بالفعل.',
+			'documents.validation.categoryNameUnchanged' => 'يرجى إدخال اسم تصنيف مختلف.',
+			'documents.validation.categoryNotFound' => 'التصنيف غير موجود.',
+			'documents.validation.fileRequired' => 'يرجى اختيار ملف المستند.',
+			'documents.validation.expiryDateRequired' => 'يرجى اختيار تاريخ انتهاء الصلاحية.',
+			'documents.validation.invalidExpiryDate' => 'لا يمكن أن يسبق تاريخ انتهاء الصلاحية تاريخ الإصدار.',
+			'documents.validation.invalidIssueDate' => 'لا يمكن أن يكون تاريخ الإصدار في المستقبل.',
+			'documents.validation.unsupportedFileType' => 'صيغة الملف غير مدعومة.',
+			'documents.validation.fileTooLarge' => 'يتجاوز حجم الملف الحد الأقصى المسموح به.',
+			'documents.validation.emptyFile' => 'الملف المحدد فارغ.',
+			'documents.messages.saved' => 'تم حفظ المستند بنجاح.',
+			'documents.messages.updated' => 'تم تحديث المستند بنجاح.',
+			'documents.messages.deleted' => 'تم حذف المستند بنجاح.',
+			'documents.messages.renewed' => 'تم حفظ المستند المجدد بنجاح.',
+			'documents.errors.loadError' => 'تعذر تحميل المستندات',
+			'documents.errors.loadErrorDescription' => 'يرجى محاولة إعادة فتح صفحة المستندات.',
+			'documents.errors.saveError' => 'تعذر حفظ المستند. يرجى المحاولة مرة أخرى.',
+			'documents.errors.updateError' => 'تعذر تحديث المستند. يرجى المحاولة مرة أخرى.',
+			'documents.errors.deleteError' => 'تعذر إكمال الحذف. تحقق من قائمة المستندات.',
+			'documents.errors.openError' => 'تعذر فتح المستند.',
+			'documents.errors.filePickError' => 'تعذر اختيار الملف.',
+			'documents.errors.cameraError' => 'تعذر التقاط الصورة.',
+			'documents.errors.fileAccessError' => 'تعذر الوصول إلى الملف المحدد.',
+			'documents.errors.fileRemoveError' => 'تعذر إزالة الملف المحدد.',
+			'documents.errors.cleanupError' => 'تعذر تنظيف الملفات المؤقتة. يرجى المحاولة مرة أخرى.',
+			'documents.errors.saveUncertain' => 'تعذر التأكد من حفظ المستند. أغلق هذه النافذة وتحقق من قائمة المستندات.',
+			'documents.errors.updateUncertain' => 'تعذر التأكد من تحديث المستند. يرجى التحقق من قائمة المستندات.',
+			'documents.errors.generalError' => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.',
 			_ => null,
 		};
 	}

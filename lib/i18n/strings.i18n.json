@@ -37,6 +37,10 @@
     "changeLanguage": "Change language"
   },
 
+  "growth": {
+    "comingSoon": "Coming soon..."
+  },
+
   "tasks": {
     "addTask": "Add Task",
     "addNewTask": "Add New Task",
@@ -55,6 +59,15 @@
     "taskLoadError": "Unable to load tasks. Please try again.",
     "taskUpdateError": "Unable to update task. Please try again.",
     "retry": "Retry",
+    "pastDateError": "The due date cannot be in the past.",
+    "overdue": "Overdue",
+    "daysOverdue": "$days days overdue",
+    "justOverdue": "Just overdue",
+    "oneMinuteOverdue": "1 minute overdue",
+    "minutesOverdue": "$minutes minutes overdue",
+    "oneHourOverdue": "1 hour overdue",
+    "hoursOverdue": "$hours hours overdue",
+    "oneDayOverdue": "1 day overdue",
     "priorities": {
       "low": "Low",
       "medium": "Medium",
@@ -62,6 +75,11 @@
     },
 
     "category": "Category / Tags",
+    "addCategory": "Add category",
+    "categoryNameRequired": "Enter a category name",
+    "addCategoryAction": "Add",
+    "categoryNameConflict": "Category name is reserved or already exists",
+    "categoryCreateError": "Could not add category",
     "categories": {
       "work": "Work",
       "study": "Study",
@@ -99,6 +117,255 @@
       "highPriority": "High Priority",
       "mediumPriority": "Medium Priority",
       "lowPriority": "Low Priority"
+    }
+  },
+
+  "documents": {
+    "title": "Documents",
+    "myDocuments": "My Documents",
+    "documentCount": "$count of $total",
+    "addDocument": "Add Document",
+    "addNewDocument": "Add New Document",
+    "editDocument": "Edit Document",
+    "deleteDocument": "Delete Document",
+    "renewDocument": "Renew Document",
+    "viewDocument": "View Document",
+    "documentTitle": "Document Title",
+    "documentTitleHint": "Enter document title...",
+    "documentNumber": "Document Number",
+    "documentNumberHint": "Enter document number (optional)",
+    "category": "Category",
+    "optional": "Optional",
+
+    "actions": {
+      "add": "Add",
+      "save": "Save",
+      "saveDocument": "Save Document",
+      "saveChanges": "Save Changes",
+      "saveRenewedDocument": "Save Renewed Document",
+      "cancel": "Cancel",
+      "close": "Close",
+      "delete": "Delete",
+      "edit": "Edit",
+      "view": "View",
+      "renew": "Renew",
+      "rename": "Rename",
+      "remove": "Remove",
+      "replace": "Replace",
+      "done": "Done",
+      "manage": "Manage",
+      "retry": "Retry",
+      "clearFilters": "Clear filters",
+      "clearSearch": "Clear search"
+    },
+
+    "storage": {
+      "title": "Document Storage",
+      "vaultTitle": "Document Vault",
+      "vaultDescription": "Your important documents in one place",
+      "offlineStatus": "Stored locally · Available offline",
+      "localStorage": "Local Storage",
+      "storedLocally": "Stored locally on your device",
+      "offlineAccess": "Available offline",
+      "totalDocuments": "Total Documents",
+      "storageUsed": "Storage Used",
+      "files": "Files",
+      "bytes": "B",
+      "kilobytes": "KB",
+      "megabytes": "MB",
+      "gigabytes": "GB"
+    },
+
+    "search": {
+      "hint": "Search documents...",
+      "description": "Search by title, category, file name or document number"
+    },
+
+    "filters": {
+      "all": "All",
+      "valid": "Valid",
+      "expiring": "Expiring",
+      "expired": "Expired",
+      "noExpiry": "No Expiry",
+      "allCategories": "All Categories",
+      "categories": "Categories"
+    },
+
+    "categories": {
+      "personal": "Personal",
+      "health": "Health",
+      "identity": "Identity",
+      "vehicle": "Vehicle",
+      "education": "Education",
+      "employment": "Employment",
+      "financial": "Financial",
+      "legal": "Legal",
+      "other": "Other"
+    },
+
+    "categoryManagement": {
+      "title": "Manage Categories",
+      "subtitle": "Organize your document categories",
+      "defaultCategories": "Default Categories",
+      "customCategories": "Custom Categories",
+      "addCategory": "Add Category",
+      "renameCategory": "Rename Category",
+      "deleteCategory": "Delete Category",
+      "categoryName": "Category Name",
+      "categoryNameHint": "Enter category name...",
+      "newCategoryName": "New Category Name",
+      "currentCategoryName": "Current Category Name",
+      "noCustomCategories": "No custom categories",
+      "noCustomCategoriesDescription": "Create your own categories to organize your documents.",
+      "defaultCategoryProtected": "Default categories cannot be renamed or deleted.",
+      "documentCount": "Documents: $count",
+      "documentCountUnavailable": "Document count unavailable",
+      "renameDescription": "All documents in this category will be updated automatically.",
+      "deleteDescription": "Documents in deleted categories will be moved to Other.",
+      "deleteConfirmation": "Are you sure you want to delete \"$name\"?",
+      "moveDocuments": "$count documents will be moved to Other.",
+      "filesPreserved": "Your documents and files will not be deleted.",
+      "categoryCreated": "Category created successfully.",
+      "categoryRenamed": "Category renamed successfully.",
+      "categoryDeleted": "Category deleted successfully.",
+      "loadError": "Unable to load categories.",
+      "createError": "Unable to create category.",
+      "renameError": "Unable to complete category renaming.",
+      "deleteError": "Unable to complete category deletion.",
+      "operationError": "The operation could not be completed. Check your categories and documents.",
+      "renameRetry": "Check your documents and retry using the same category name."
+    },
+
+    "expiry": {
+      "issueDate": "Issue Date",
+      "expiryDate": "Expiry Date",
+      "selectIssueDate": "Select issue date",
+      "selectExpiryDate": "Select expiry date",
+      "hasExpiry": "Has Expiry Date",
+      "hasExpiryDescription": "Track when this document expires",
+      "noExpiryDate": "No expiry date",
+      "valid": "Valid",
+      "expiringSoon": "Expiring Soon",
+      "expired": "Expired",
+      "expiresToday": "Expires today",
+      "expiresTomorrow": "Expires tomorrow",
+      "expiresInDays": "Expires in $days days",
+      "expiredYesterday": "Expired yesterday",
+      "expiredDaysAgo": "Expired $days days ago",
+      "expiredDocumentAlert": "You have an expired document",
+      "expiredDocumentsAlert": "You have $count expired documents",
+      "alertDescription": "Review and renew your expired documents.",
+      "viewExpired": "View Expired Documents",
+      "clearDate": "Clear date"
+    },
+
+    "reminders": {
+      "title": "Expiry Reminder",
+      "enable": "Enable Reminder",
+      "description": "Enable reminders for this document's expiry date.",
+      "enabled": "Reminder enabled",
+      "disabled": "Reminder disabled",
+      "notificationPending": "Reminder preference saved. Notifications are not yet available."
+    },
+
+    "filePicker": {
+      "title": "Document File",
+      "uploadFile": "Upload Document",
+      "browseFiles": "Browse Files",
+      "capturePhoto": "Capture Photo",
+      "replaceFile": "Replace File",
+      "removeFile": "Remove File",
+      "selectedFile": "Selected File",
+      "fileSelected": "File selected successfully",
+      "supportedFormats": "PDF, JPG, JPEG, PNG",
+      "maximumSize": "Maximum file size: $size MB",
+      "uploadDescription": "Choose a file or take a photo",
+      "loading": "Processing file...",
+      "existingFile": "Existing File",
+      "readOnlyFile": "The original file will remain unchanged.",
+      "fileType": "File Type",
+      "fileSize": "File Size"
+    },
+
+    "forms": {
+      "addSubtitle": "Organize and keep track of your important documents.",
+      "editSubtitle": "Update your document information.",
+      "renewSubtitle": "Upload a renewed version of your document.",
+      "documentDetails": "Document Details",
+      "expiryDetails": "Expiry Details",
+      "saving": "Saving...",
+      "updating": "Updating...",
+      "processing": "Processing..."
+    },
+
+    "renewal": {
+      "title": "Renew Document",
+      "description": "Choose how to handle your previous document.",
+      "previousDocument": "Previous Document",
+      "replacePrevious": "Replace Previous Document",
+      "replaceDescription": "Remove the previous document after the renewed document is saved.",
+      "keepBoth": "Keep Both Documents",
+      "keepBothDescription": "Keep the previous document and save the renewed version separately.",
+      "recommended": "Recommended",
+      "safetyMessage": "Your previous document will remain available until the renewed document is saved successfully.",
+      "replaceBanner": "The previous document will be removed after the new document is saved.",
+      "keepBothBanner": "Both versions of this document will be kept.",
+      "renewedSaved": "Renewed document saved successfully.",
+      "previousRemovalError": "The renewed document was saved, but removal of the previous document could not be completed.",
+      "retryRemoval": "Retry Removal"
+    },
+
+    "emptyStates": {
+      "noDocuments": "No documents yet",
+      "noDocumentsDescription": "Add your first document to start organizing your important files.",
+      "noMatchingDocuments": "No matching documents",
+      "noMatchingDescription": "Try changing your search or filters."
+    },
+
+    "dialogs": {
+      "deleteTitle": "Delete document?",
+      "deleteMessage": "Are you sure you want to delete \"$title\"?",
+      "irreversibleAction": "This action cannot be undone."
+    },
+
+    "validation": {
+      "titleRequired": "Please enter a document title.",
+      "categoryRequired": "Please select a category.",
+      "categoryNameRequired": "Please enter a category name.",
+      "categoryNameConflict": "Category name is reserved or already exists.",
+      "categoryNameUnchanged": "Please enter a different category name.",
+      "categoryNotFound": "Category not found.",
+      "fileRequired": "Please select a document file.",
+      "expiryDateRequired": "Please select an expiry date.",
+      "invalidExpiryDate": "The expiry date cannot be before the issue date.",
+      "invalidIssueDate": "The issue date cannot be in the future.",
+      "unsupportedFileType": "Unsupported file format.",
+      "fileTooLarge": "The file exceeds the maximum allowed size.",
+      "emptyFile": "The selected file is empty."
+    },
+
+    "messages": {
+      "saved": "Document saved successfully.",
+      "updated": "Document updated successfully.",
+      "deleted": "Document deleted successfully.",
+      "renewed": "Renewed document saved successfully."
+    },
+
+    "errors": {
+      "loadError": "Unable to load documents",
+      "loadErrorDescription": "Please try reopening the Documents page.",
+      "saveError": "Unable to save document. Please try again.",
+      "updateError": "Unable to update document. Please try again.",
+      "deleteError": "Unable to complete deletion. Check the document list.",
+      "openError": "Unable to open document.",
+      "filePickError": "Unable to select file.",
+      "cameraError": "Unable to capture photo.",
+      "fileAccessError": "Unable to access the selected file.",
+      "fileRemoveError": "Unable to remove the selected file.",
+      "cleanupError": "Unable to clean up temporary files. Please try again.",
+      "saveUncertain": "Unable to confirm that the document was saved. Close this form and check your document list.",
+      "updateUncertain": "Unable to confirm that the document was updated. Please check your document list.",
+      "generalError": "Something went wrong. Please try again."
     }
   }
 }

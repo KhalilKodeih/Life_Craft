@@ -3,6 +3,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:tostore/tostore.dart';
 
 import 'schemas/task_schema.dart';
+import 'schemas/task_category_schema.dart';
+
+import 'schemas/document_schema.dart';
+import 'schemas/document_category_schema.dart';
 
 class AppDatabase {
   AppDatabase._();
@@ -27,7 +31,12 @@ class AppDatabase {
     _database = await ToStore.open(
       dbPath: databasePath,
       dbName: 'lifecraft_db',
-      schemas: [taskSchema],
+      schemas: [
+        taskSchema,
+        taskCategorySchema,
+        documentSchema,
+        documentCategorySchema,
+      ],
     );
 
     debugPrint('LifeCraft database initialized successfully.');

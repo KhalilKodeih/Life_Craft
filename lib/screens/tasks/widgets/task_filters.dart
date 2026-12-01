@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/app_colors.dart';
+import '../../../theme/app_theme.dart';
 import '../../../i18n/strings.g.dart';
 
 class TaskStatusFilter extends StatelessWidget {
@@ -9,67 +9,44 @@ class TaskStatusFilter extends StatelessWidget {
     required this.selectedFilter,
     required this.onSelected,
   });
-
-  static const _filters = ['Today', 'All', 'Upcoming', 'Completed'];
-
   final String selectedFilter;
   final ValueChanged<String> onSelected;
-
   @override
   Widget build(BuildContext context) {
-    final translations = Translations.of(context).tasks.filters;
-
-    final filterLabels = {
-      'Today': translations.today,
-      'All': translations.all,
-      'Upcoming': translations.upcoming,
-      'Completed': translations.completed,
-    };
-
+    final t = Translations.of(context).tasks.filters;
     final colors = Theme.of(context).colorScheme;
-    final isDark = colors.brightness == Brightness.dark;
-
-    final selectedTextColor = isDark
-        ? colors.onPrimaryContainer
-        : AppColors.primary;
-
-    final unselectedTextColor = isDark
-        ? colors.onSurfaceVariant
-        : Colors.black87;
-
+    final semantic = AppSemanticColors.of(context);
+    final labels = {'Today': t.today, 'All': t.all, 'Upcoming': t.upcoming};
     return Container(
-      padding: const EdgeInsets.all(5),
+      padding: const EdgeInsets.all(AppSpacing.xs),
       decoration: BoxDecoration(
-        color: isDark ? colors.surfaceContainer : AppColors.searchSurface,
-        borderRadius: BorderRadius.circular(30),
+        color: semantic.searchSurface,
+        borderRadius: BorderRadius.circular(AppRadii.tab),
       ),
       child: Row(
-        children: _filters.map((filter) {
-          final bool isSelected = selectedFilter == filter;
-
+        children: labels.entries.map((entry) {
+          final selected = selectedFilter == entry.key;
           return Expanded(
             child: GestureDetector(
-              onTap: () => onSelected(filter),
+              onTap: () => onSelected(entry.key),
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  vertical: 10,
-                  horizontal: 2,
+                  vertical: AppSpacing.md,
+                  horizontal: AppSpacing.xs,
                 ),
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? (isDark ? colors.primaryContainer : AppColors.surface)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(25),
+                  color: selected ? colors.primaryContainer : null,
+                  borderRadius: BorderRadius.circular(AppRadii.selectedTab),
                 ),
                 child: Text(
-                  filterLabels[filter] ?? filter,
+                  entry.value,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13,
-                    fontWeight: isSelected
-                        ? FontWeight.bold
-                        : FontWeight.normal,
-                    color: isSelected ? selectedTextColor : unselectedTextColor,
+                    fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                    color: selected
+                        ? colors.onPrimaryContainer
+                        : colors.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -87,65 +64,96 @@ class TaskPriorityFilter extends StatelessWidget {
     required this.selectedPriority,
     required this.onSelected,
   });
-
-  static const _priorities = [
-    'All',
-    'High Priority',
-    'Medium Priority',
-    'Low Priority',
-  ];
-
   final String selectedPriority;
   final ValueChanged<String> onSelected;
-
   @override
   Widget build(BuildContext context) {
-    final translations = Translations.of(context).tasks.filters;
+    final t = Translations.of(context).tasks.filters;
+    return _FilterChips(
+      labels: {
+        'All': t.all,
+        'High Priority': t.highPriority,
+        'Medium Priority': t.mediumPriority,
+        'Low Priority': t.lowPriority,
+      },
+      selected: selectedPriority,
+      onSelected: onSelected,
+    );
+  }
+}
 
-    final priorityLabels = {
-      'All': translations.all,
-      'High Priority': translations.highPriority,
-      'Medium Priority': translations.mediumPriority,
-      'Low Priority': translations.lowPriority,
-    };
+class TaskCategoryFilter extends StatelessWidget {
+  const TaskCategoryFilter({
+    super.key,
+    required this.selectedCategory,
+    required this.customCategories,
+    required this.onSelected,
+  });
+  final String selectedCategory;
+  final List<String> customCategories;
+  final ValueChanged<String> onSelected;
+  @override
+  Widget build(BuildContext context) {
+    final t = Translations.of(context).tasks;
+    return _FilterChips(
+      labels: {
+        'All': t.filters.all,
+        'Work': t.categories.work,
+        'Study': t.categories.study,
+        'health': t.categories.health,
+        'Personal': t.categories.personal,
+        'Other': t.categories.other,
+        for (final name in customCategories) name: name,
+      },
+      selected: selectedCategory,
+      onSelected: onSelected,
+    );
+  }
+}
 
+class _FilterChips extends StatelessWidget {
+  const _FilterChips({
+    required this.labels,
+    required this.selected,
+    required this.onSelected,
+  });
+  final Map<String, String> labels;
+  final String selected;
+  final ValueChanged<String> onSelected;
+  @override
+  Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final isDark = colors.brightness == Brightness.dark;
-
-    final unselectedBorder = isDark
-        ? colors.outlineVariant
-        : const Color(0xFFE2E2ED);
-
-    final unselectedText = isDark
-        ? colors.onSurfaceVariant
-        : const Color(0xFF454554);
-
+    final entries = labels.entries.toList();
     return SizedBox(
       height: 38,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: _priorities.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 10),
+        itemCount: entries.length,
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, index) {
-          final priority = _priorities[index];
-          final isSelected = selectedPriority == priority;
-
+          final entry = entries[index];
+          final isSelected = selected == entry.key;
           return GestureDetector(
-            onTap: () => onSelected(priority),
+            onTap: () => onSelected(entry.key),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
+              ),
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.primary : colors.surface,
-                borderRadius: BorderRadius.circular(25),
+                color: isSelected ? colors.primary : colors.surface,
+                borderRadius: BorderRadius.circular(AppRadii.selectedTab),
                 border: Border.all(
-                  color: isSelected ? AppColors.primary : unselectedBorder,
+                  color: isSelected ? colors.primary : colors.outline,
                 ),
               ),
               child: Text(
-                priorityLabels[priority] ?? priority,
+                entry.value,
                 style: TextStyle(
                   fontSize: 13,
-                  color: isSelected ? Colors.white : unselectedText,
+                  color: isSelected
+                      ? colors.onPrimary
+                      : colors.onSurfaceVariant,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                 ),
               ),

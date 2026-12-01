@@ -3,9 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../database/repositories/task_repository.dart';
+import '../../database/repositories/task_category_repository.dart';
+import 'models/task_category_model.dart';
 import '../../i18n/strings.g.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_theme.dart';
 
 import 'models/task_model.dart';
+import 'utils/task_sorter.dart';
 
 import 'widgets/add_task_button.dart';
 import 'widgets/add_task_sheet.dart';
@@ -21,10 +26,33 @@ class TasksPage extends StatefulWidget {
   State<TasksPage> createState() => _TasksPageState();
 }
 
-class _TasksPageState extends State<TasksPage> {
+class _TasksPageState extends State<TasksPage> with WidgetsBindingObserver {
+  // SCREEN-SPECIFIC DIMENSIONS
+  static const double _stateVerticalPadding = 40;
+  static const double _fabBottomClearance = 100;
+
   final _repository = TaskRepository();
+  final _categoryRepository = TaskCategoryRepository();
+  StreamSubscription<List<TaskCategory>>? _categorySubscription;
+  List<String> _customCategories = [];
+  String _selectedCategory = 'All';
+
+  Future<void> _loadCategories() async {
+    try {
+      final categories = await _categoryRepository.getAllCategories();
+      if (!mounted) return;
+      setState(
+        () => _customCategories = categories.map((c) => c.name).toList(),
+      );
+    } catch (error) {
+      debugPrint('Category load failed: $error');
+    }
+  }
 
   StreamSubscription<List<Task>>? _taskSubscription;
+
+  // Automatic time refresh.
+  Timer? _refreshTimer;
 
   List<Task> _tasks = [];
 
@@ -44,17 +72,76 @@ class _TasksPageState extends State<TasksPage> {
   void initState() {
     super.initState();
 
+    WidgetsBinding.instance.addObserver(this);
+
     _loadTasks();
+    _categorySubscription = _categoryRepository.watchCategories().listen((
+      categories,
+    ) {
+      if (!mounted) return;
+      setState(
+        () => _customCategories = categories.map((c) => c.name).toList(),
+      );
+    }, onError: (Object error) => debugPrint('Category stream failed: $error'));
+    _loadCategories();
+    _startRefreshTimer();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+
+    _refreshTimer?.cancel();
     _taskSubscription?.cancel();
+    _categorySubscription?.cancel();
 
     super.dispose();
   }
 
+  // ==========================================
+  // AUTOMATIC TIME AND LIFECYCLE REFRESH
+  // ==========================================
+
+  void _startRefreshTimer() {
+    // Prevent multiple timers from running.
+    _refreshTimer?.cancel();
+
+    _refreshTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+
+      if (_tasks.isEmpty || _isLoading || _hasError) {
+        return;
+      }
+
+      // Recalculate time-dependent task status.
+      setState(() {});
+    });
+  }
+
+  void _stopRefreshTimer() {
+    _refreshTimer?.cancel();
+    _refreshTimer = null;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      if (!mounted) return;
+
+      // Refresh immediately after returning to the app.
+      setState(() {});
+
+      _startRefreshTimer();
+    } else {
+      // Avoid unnecessary updates in the background.
+      _stopRefreshTimer();
+    }
+  }
+
+  // ==========================================
   // LOAD AND WATCH TASKS
+  // ==========================================
+
   Future<void> _loadTasks() async {
     final generation = ++_loadGeneration;
 
@@ -73,7 +160,9 @@ class _TasksPageState extends State<TasksPage> {
       // Listen for database changes.
       _taskSubscription = _repository.watchTasks().listen(
         (tasks) {
-          if (!mounted || generation != _loadGeneration) return;
+          if (!mounted || generation != _loadGeneration) {
+            return;
+          }
 
           receivedStreamEvent = true;
 
@@ -83,8 +172,11 @@ class _TasksPageState extends State<TasksPage> {
             _hasError = false;
           });
         },
+
         onError: (Object error) {
-          if (!mounted || generation != _loadGeneration) return;
+          if (!mounted || generation != _loadGeneration) {
+            return;
+          }
 
           receivedStreamEvent = true;
 
@@ -123,13 +215,14 @@ class _TasksPageState extends State<TasksPage> {
     }
   }
 
-  // FILTER TASKS
+  // ==========================================
+  // FILTER AND SORT TASKS
+  // ==========================================
+
   List<Task> _getFilteredTasks(BuildContext context) {
     final translations = Translations.of(context).tasks;
 
-    final now = DateTime.now();
-
-    final today = DateTime(now.year, now.month, now.day);
+    final today = DateUtils.dateOnly(DateTime.now());
 
     final query = _searchQuery.trim().toLowerCase();
 
@@ -142,29 +235,22 @@ class _TasksPageState extends State<TasksPage> {
       'other': translations.categories.other,
     };
 
-    return _tasks.where((task) {
-      final localDueDate = task.dueDate.toLocal();
+    final filteredTasks = _tasks.where((task) {
+      final taskDate = DateUtils.dateOnly(task.dueDate.toLocal());
 
-      final taskDate = DateTime(
-        localDueDate.year,
-        localDueDate.month,
-        localDueDate.day,
-      );
+      // Use centralized overdue logic from Task model.
 
       // STATUS FILTER
       bool matchesStatus = true;
 
       switch (_selectedFilter) {
         case 'Today':
-          matchesStatus = taskDate == today;
+          // Include today's tasks and pending overdue tasks.
+          matchesStatus = !taskDate.isAfter(today);
           break;
 
         case 'Upcoming':
           matchesStatus = taskDate.isAfter(today);
-          break;
-
-        case 'Completed':
-          matchesStatus = task.isCompleted;
           break;
 
         case 'All':
@@ -213,11 +299,23 @@ class _TasksPageState extends State<TasksPage> {
           translatedCategory.contains(query);
 
       // A task must match all three filters.
-      return matchesStatus && matchesPriority && matchesSearch;
-    }).toList();
+      final matchesCategory =
+          _selectedCategory == 'All' ||
+          taskCategory == _selectedCategory.trim().toLowerCase();
+      return matchesStatus &&
+          matchesPriority &&
+          matchesSearch &&
+          matchesCategory;
+    });
+
+    // Apply centralized task sorting.
+    return TaskSorter.sortTasks(filteredTasks);
   }
 
+  // ==========================================
   // UPDATE TASK COMPLETION
+  // ==========================================
+
   Future<void> _toggleTask(String id) async {
     if (_updatingTaskIds.contains(id) || _isTaskSheetOpen) {
       return;
@@ -243,34 +341,46 @@ class _TasksPageState extends State<TasksPage> {
     }
   }
 
+  // ==========================================
+  // BUILD SCREEN
+  // ==========================================
+
   @override
   Widget build(BuildContext context) {
     final translations = Translations.of(context).tasks;
+
+    // CENTRALIZED THEME
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+
           children: [
             const TasksHeader(),
 
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+
                   children: [
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
 
                     Text(
                       translations.myTasks,
-                      style: const TextStyle(
+
+                      style: TextStyle(
                         fontSize: 30,
                         fontWeight: FontWeight.bold,
+                        color: colors.onSurface,
                       ),
                     ),
 
-                    const SizedBox(height: 20),
+                    const SizedBox(height: AppSpacing.xl),
 
                     // SEARCH FIELD
                     TaskSearchField(
@@ -281,11 +391,12 @@ class _TasksPageState extends State<TasksPage> {
                       },
                     ),
 
-                    const SizedBox(height: 22),
+                    const SizedBox(height: AppSpacing.xl),
 
                     // STATUS FILTER
                     TaskStatusFilter(
                       selectedFilter: _selectedFilter,
+
                       onSelected: (filter) {
                         setState(() {
                           _selectedFilter = filter;
@@ -293,11 +404,12 @@ class _TasksPageState extends State<TasksPage> {
                       },
                     ),
 
-                    const SizedBox(height: 20),
+                    const SizedBox(height: AppSpacing.xl),
 
                     // PRIORITY FILTER
                     TaskPriorityFilter(
                       selectedPriority: _selectedPriority,
+
                       onSelected: (priority) {
                         setState(() {
                           _selectedPriority = priority;
@@ -305,12 +417,23 @@ class _TasksPageState extends State<TasksPage> {
                       },
                     ),
 
-                    const SizedBox(height: 20),
+                    const SizedBox(height: AppSpacing.xl),
 
+                    Text(translations.category),
+                    const SizedBox(height: AppSpacing.sm),
+                    TaskCategoryFilter(
+                      selectedCategory: _selectedCategory,
+                      customCategories: _customCategories,
+                      onSelected: (category) =>
+                          setState(() => _selectedCategory = category),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
                     // TASK LIST
                     _buildTaskList(context),
 
-                    const SizedBox(height: 100),
+                    // Prevent the floating action button
+                    // from covering the last task.
+                    const SizedBox(height: _fabBottomClearance),
                   ],
                 ),
               ),
@@ -325,7 +448,10 @@ class _TasksPageState extends State<TasksPage> {
     );
   }
 
+  // ==========================================
   // BUILD TASK LIST
+  // ==========================================
+
   Widget _buildTaskList(BuildContext context) {
     final translations = Translations.of(context).tasks;
     final colors = Theme.of(context).colorScheme;
@@ -333,7 +459,8 @@ class _TasksPageState extends State<TasksPage> {
     // LOADING STATE
     if (_isLoading) {
       return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 40),
+        padding: EdgeInsets.symmetric(vertical: _stateVerticalPadding),
+
         child: Center(child: CircularProgressIndicator()),
       );
     }
@@ -341,21 +468,24 @@ class _TasksPageState extends State<TasksPage> {
     // ERROR STATE
     if (_hasError) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40),
+        padding: const EdgeInsets.symmetric(vertical: _stateVerticalPadding),
+
         child: Center(
           child: Column(
             children: [
               Icon(Icons.error_outline, size: 48, color: colors.error),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
 
               Text(
                 translations.taskLoadError,
+
                 textAlign: TextAlign.center,
+
                 style: TextStyle(color: colors.onSurfaceVariant),
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
 
               TextButton(
                 onPressed: _loadTasks,
@@ -367,7 +497,7 @@ class _TasksPageState extends State<TasksPage> {
       );
     }
 
-    // Apply all filters.
+    // Apply all filters and sorting.
     final filteredTasks = _getFilteredTasks(context);
 
     // EMPTY DATABASE OR NO MATCHING TASKS
@@ -375,22 +505,25 @@ class _TasksPageState extends State<TasksPage> {
       final hasNoTasks = _tasks.isEmpty;
 
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40),
+        padding: const EdgeInsets.symmetric(vertical: _stateVerticalPadding),
+
         child: Center(
           child: Column(
             children: [
               Icon(
                 hasNoTasks ? Icons.assignment_outlined : Icons.search_off,
+
                 size: 64,
                 color: colors.onSurfaceVariant,
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
 
               Text(
                 hasNoTasks
                     ? translations.noTasks
                     : translations.noMatchingTasks,
+
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -398,13 +531,15 @@ class _TasksPageState extends State<TasksPage> {
                 ),
               ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
 
               Text(
                 hasNoTasks
                     ? translations.noTasksDescription
                     : translations.noMatchingTasksDescription,
+
                 textAlign: TextAlign.center,
+
                 style: TextStyle(color: colors.onSurfaceVariant),
               ),
             ],
@@ -413,7 +548,7 @@ class _TasksPageState extends State<TasksPage> {
       );
     }
 
-    // DISPLAY FILTERED TASKS
+    // DISPLAY FILTERED AND SORTED TASKS
     return Column(
       children: filteredTasks.map((task) {
         return TaskCard(
@@ -431,7 +566,10 @@ class _TasksPageState extends State<TasksPage> {
     );
   }
 
+  // ==========================================
   // OPEN ADD TASK SHEET
+  // ==========================================
+
   Future<void> _showAddTaskSheet() async {
     // Prevent multiple sheets from opening.
     if (_isTaskSheetOpen) return;
@@ -444,10 +582,13 @@ class _TasksPageState extends State<TasksPage> {
       final savedTitle = await showModalBottomSheet<String>(
         context: context,
         isScrollControlled: true,
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
+
         builder: (_) => const AddTaskSheet(),
       );
 
+      if (!mounted) return;
+      await _loadCategories();
       if (!mounted || savedTitle == null) return;
 
       final translations = Translations.of(context).tasks;
@@ -460,7 +601,10 @@ class _TasksPageState extends State<TasksPage> {
     }
   }
 
+  // ==========================================
   // OPEN EDIT TASK SHEET
+  // ==========================================
+
   Future<void> _showEditTaskSheet(Task task) async {
     // Prevent duplicate sheets and conflicting updates.
     if (_isTaskSheetOpen || _updatingTaskIds.contains(task.id)) {
@@ -484,17 +628,17 @@ class _TasksPageState extends State<TasksPage> {
       await showModalBottomSheet<String>(
         context: context,
         isScrollControlled: true,
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
 
-        // Prevent accidental dismissal by dragging
-        // or tapping outside the sheet.
+        // Prevent accidental dismissal.
         isDismissible: false,
         enableDrag: false,
 
         builder: (_) => AddTaskSheet(task: latestTask),
       );
 
-      // No manual refresh is required.
+      if (mounted) await _loadCategories();
+      // No manual task refresh is required.
       // The database stream handles updates and deletions.
     } catch (error) {
       debugPrint('Failed to open task editor: $error');

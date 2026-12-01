@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../i18n/strings.g.dart';
+import '../../../theme/app_theme.dart';
+
 import '../../tasks/models/task_model.dart';
 import '../../tasks/widgets/task_card.dart';
 
@@ -21,17 +23,24 @@ class HomeTodayTasks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final translations = Translations.of(context).home;
+
+    // CENTRALIZED THEME
     final colors = Theme.of(context).colorScheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+
       children: [
+        // ==========================================
         // SECTION HEADER
+        // ==========================================
+
         Row(
           children: [
             Expanded(
               child: Text(
                 translations.todayTasks,
+
                 style: TextStyle(
                   fontSize: 21,
                   fontWeight: FontWeight.bold,
@@ -40,22 +49,35 @@ class HomeTodayTasks extends StatelessWidget {
               ),
             ),
 
-            TextButton(onPressed: onViewAll, child: Text(translations.viewAll)),
+            TextButton(
+              onPressed: onViewAll,
+
+              style: TextButton.styleFrom(foregroundColor: colors.primary),
+
+              child: Text(translations.viewAll),
+            ),
           ],
         ),
 
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
 
+        // ==========================================
         // EMPTY STATE
+        // ==========================================
         if (tasks.isEmpty)
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(24),
+
+            padding: const EdgeInsets.all(AppSpacing.xxl),
+
             decoration: BoxDecoration(
               color: colors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: colors.outlineVariant),
+
+              borderRadius: BorderRadius.circular(AppRadii.lg),
+
+              border: Border.all(color: colors.outline),
             ),
+
             child: Column(
               children: [
                 Icon(
@@ -64,11 +86,13 @@ class HomeTodayTasks extends StatelessWidget {
                   color: colors.onSurfaceVariant,
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
 
                 Text(
                   translations.noTodayTasks,
+
                   textAlign: TextAlign.center,
+
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
@@ -76,11 +100,13 @@ class HomeTodayTasks extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
 
                 Text(
                   translations.noTodayTasksDescription,
+
                   textAlign: TextAlign.center,
+
                   style: TextStyle(
                     fontSize: 13,
                     color: colors.onSurfaceVariant,
@@ -90,7 +116,9 @@ class HomeTodayTasks extends StatelessWidget {
             ),
           )
         else
+          // ==========================================
           // TODAY'S TASK CARDS
+          // ==========================================
           ...tasks.map(
             (task) => TaskCard(
               key: ValueKey(task.id),

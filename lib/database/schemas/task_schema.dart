@@ -41,5 +41,13 @@ const taskSchema = TableSchema(
       nullable: false,
       defaultValue: false,
     ),
+
+    // COMPLETION TIMESTAMP
+    FieldSchema(
+      name: 'completedAt',
+      type: DataType.datetime,
+      nullable: true,
+      createIndex: true,
+    ),
   ],
 );

@@ -33,6 +33,18 @@ abstract final class AppColors {
   static const completion = Color(0xFF006344);
   static const progressBackground = Color(0xFFC8D9F8);
   static const dangerSurface = Color(0xFFFFF7F7);
+  // Task priority badges
+  static const priorityHigh = Color(0xFFB91C1C);
+  static const onPriorityHigh = Color(0xFFFFFFFF);
+  static const onPriorityMedium = Color(0xFF422006);
+  static const onPriorityLow = Color(0xFF1E40AF);
+
+  // Completion indicator
+  static const onCompletion = Color(0xFFFFFFFF);
+
+  // Shared visual tokens
+  static const cardShadow = Color(0x08000000);
+  static const transparent = Colors.transparent;
 
   // ==========================================
   // DARK THEME
@@ -65,4 +77,12 @@ abstract final class AppColors {
   static const darkCompletion = Color(0xFF6EE7B7);
   static const darkProgressBackground = Color(0xFF304568);
   static const darkDangerSurface = Color(0xFF351C24);
+  // Task priority badges
+  static const darkPriorityHigh = Color(0xFFF87171);
+  static const darkOnPriorityHigh = Color(0xFF450A0A);
+  static const darkOnPriorityMedium = Color(0xFF422006);
+  static const darkOnPriorityLow = Color(0xFFBFDBFE);
+
+  // Completion indicator
+  static const darkOnCompletion = Color(0xFF064E3B);
 }

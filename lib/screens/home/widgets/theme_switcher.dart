@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../i18n/strings.g.dart';
+import '../../../theme/app_theme.dart';
 import '../../../theme/theme_controller.dart';
 
 class ThemeSwitcher extends StatelessWidget {
@@ -7,12 +9,18 @@ class ThemeSwitcher extends StatelessWidget {
 
   final ThemeController themeController;
 
+  // ==========================================
+  // THEME ICON
+  // ==========================================
+
   IconData _getThemeIcon(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.light:
         return Icons.light_mode_outlined;
+
       case ThemeMode.dark:
         return Icons.dark_mode_outlined;
+
       case ThemeMode.system:
         return Icons.settings_brightness_outlined;
     }
@@ -22,36 +30,91 @@ class ThemeSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: themeController,
+
       builder: (context, child) {
+        // LOCALIZATION
+        final translations = Translations.of(context).theme;
+
+        // CENTRALIZED THEME
+        final colors = Theme.of(context).colorScheme;
+
+        final currentMode = themeController.themeMode;
+
         return PopupMenuButton<ThemeMode>(
-          tooltip: 'Change theme',
+          tooltip: translations.changeTheme,
 
-          initialValue: themeController.themeMode,
+          initialValue: currentMode,
 
-          icon: Icon(
-            _getThemeIcon(themeController.themeMode),
-            color: Theme.of(context).colorScheme.onSurface,
+          // MENU APPEARANCE
+          color: colors.surface,
+
+          surfaceTintColor: colors.surface.withValues(alpha: 0),
+
+          menuPadding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.md),
+
+            side: BorderSide(color: colors.outline),
           ),
 
+          // CURRENT THEME ICON
+          icon: Icon(_getThemeIcon(currentMode), color: colors.onSurface),
+
+          // UPDATE THEME
           onSelected: themeController.setThemeMode,
 
+          // THEME OPTIONS
           itemBuilder: (context) => [
-            CheckedPopupMenuItem(
+            // LIGHT MODE
+            CheckedPopupMenuItem<ThemeMode>(
               value: ThemeMode.light,
-              checked: themeController.themeMode == ThemeMode.light,
-              child: const Text('Light'),
+
+              checked: currentMode == ThemeMode.light,
+
+              child: Text(
+                translations.light,
+
+                style: TextStyle(
+                  color: currentMode == ThemeMode.light
+                      ? colors.primary
+                      : colors.onSurface,
+                ),
+              ),
             ),
 
-            CheckedPopupMenuItem(
+            // DARK MODE
+            CheckedPopupMenuItem<ThemeMode>(
               value: ThemeMode.dark,
-              checked: themeController.themeMode == ThemeMode.dark,
-              child: const Text('Dark'),
+
+              checked: currentMode == ThemeMode.dark,
+
+              child: Text(
+                translations.dark,
+
+                style: TextStyle(
+                  color: currentMode == ThemeMode.dark
+                      ? colors.primary
+                      : colors.onSurface,
+                ),
+              ),
             ),
 
-            CheckedPopupMenuItem(
+            // SYSTEM MODE
+            CheckedPopupMenuItem<ThemeMode>(
               value: ThemeMode.system,
-              checked: themeController.themeMode == ThemeMode.system,
-              child: const Text('System'),
+
+              checked: currentMode == ThemeMode.system,
+
+              child: Text(
+                translations.system,
+
+                style: TextStyle(
+                  color: currentMode == ThemeMode.system
+                      ? colors.primary
+                      : colors.onSurface,
+                ),
+              ),
             ),
           ],
         );

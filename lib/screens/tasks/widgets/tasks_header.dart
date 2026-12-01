@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../i18n/strings.g.dart';
+import '../../../theme/app_theme.dart';
 
 class TasksHeader extends StatelessWidget {
   const TasksHeader({super.key});
@@ -8,54 +9,76 @@ class TasksHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final translations = Translations.of(context);
+
+    // CENTRALIZED THEME
     final colors = Theme.of(context).colorScheme;
-    final isDark = colors.brightness == Brightness.dark;
-    final avatarColor = isDark
-        ? colors.surfaceContainerHighest
-        : const Color(0xFFE0E0E0);
+    final semantic = AppSemanticColors.of(context);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xl,
+        vertical: AppSpacing.md,
+      ),
+
       color: colors.surface,
+
       child: Row(
         children: [
+          // APPLICATION LOGO
           Container(
             width: 40,
             height: 40,
-            color: isDark ? avatarColor : Colors.grey.shade300,
-            child: const Center(child: Text('img')),
+
+            color: semantic.avatarSurface,
+
+            child: Center(
+              child: Text('img', style: TextStyle(color: colors.onSurface)),
+            ),
           ),
 
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpacing.md),
 
+          // APPLICATION NAME AND PAGE TITLE
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+
               children: [
-                const Text(
+                Text(
                   'LifeCraft',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: colors.onSurface,
+                  ),
                 ),
+
                 Text(
                   translations.navigation.tasks,
                   style: TextStyle(
                     fontSize: 13,
-                    color: isDark ? colors.onSurfaceVariant : Colors.black54,
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
               ],
             ),
           ),
 
+          // NOTIFICATIONS
           IconButton(
             onPressed: () {},
-            icon: const Icon(Icons.notifications_none, size: 27),
+            icon: Icon(
+              Icons.notifications_none,
+              size: 27,
+              color: colors.onSurface,
+            ),
           ),
 
+          // PROFILE AVATAR
           CircleAvatar(
             radius: 20,
-            backgroundColor: avatarColor,
-            child: const Icon(Icons.person),
+            backgroundColor: semantic.avatarSurface,
+            child: Icon(Icons.person, color: colors.onSurface),
           ),
         ],
       ),

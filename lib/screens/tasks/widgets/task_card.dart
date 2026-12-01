@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/task_model.dart';
 import '../../../i18n/strings.g.dart';
+import '../../../theme/app_theme.dart';
 
 class TaskCard extends StatelessWidget {
   final Task task;
@@ -15,9 +16,61 @@ class TaskCard extends StatelessWidget {
     this.onTap,
   });
 
+  // ==========================================
+  // LOCALIZED OVERDUE DURATION
+  // ==========================================
+
+  String _getOverdueLabel(BuildContext context) {
+    final translations = Translations.of(context).tasks;
+
+    final duration = task.overdueDuration;
+    final days = task.daysOverdue;
+
+    if (days > 0) {
+      if (days == 1) {
+        return translations.oneDayOverdue;
+      }
+
+      return translations.daysOverdue(days: days);
+    }
+
+    if (duration.inHours > 0) {
+      final hours = duration.inHours;
+
+      if (hours == 1) {
+        return translations.oneHourOverdue;
+      }
+
+      return translations.hoursOverdue(hours: hours);
+    }
+
+    if (duration.inMinutes > 0) {
+      final minutes = duration.inMinutes;
+
+      if (minutes == 1) {
+        return translations.oneMinuteOverdue;
+      }
+
+      return translations.minutesOverdue(minutes: minutes);
+    }
+
+    return translations.justOverdue;
+  }
+
   @override
   Widget build(BuildContext context) {
     final translations = Translations.of(context).tasks;
+
+    // ==========================================
+    // CENTRALIZED THEME
+    // ==========================================
+
+    final colors = Theme.of(context).colorScheme;
+    final semantic = AppSemanticColors.of(context);
+
+    // ==========================================
+    // LOCALIZED LABELS
+    // ==========================================
 
     final priorityLabels = {
       'low': translations.priorities.low,
@@ -44,49 +97,78 @@ class TaskCard extends StatelessWidget {
     final completed = task.isCompleted;
     final description = task.description?.trim() ?? '';
 
-    final colors = Theme.of(context).colorScheme;
-    final isDark = colors.brightness == Brightness.dark;
+    // ==========================================
+    // CENTRALIZED OVERDUE STATUS
+    // ==========================================
 
-    final completedSurface = isDark
-        ? colors.surfaceContainer
-        : const Color(0xFFF2F3FC);
+    final isOverdue = task.isOverdue;
 
-    final mutedText = isDark ? colors.onSurfaceVariant : Colors.black54;
+    final overdueLabel = isOverdue ? _getOverdueLabel(context) : '';
 
-    final borderColor = isDark
-        ? colors.outlineVariant
-        : const Color(0xFFE4E5EF);
+    // ==========================================
+    // SEMANTIC COLORS
+    // ==========================================
 
-    // Format the date according to the application locale.
+    final completedSurface = semantic.doneSurface;
+
+    final mutedText = colors.onSurfaceVariant;
+
+    final borderColor = colors.outline;
+
+    final overdueColor = semantic.danger;
+
+    final overdueBackground = semantic.dangerSoft;
+
+    final cardBorderColor = isOverdue ? overdueColor : borderColor;
+
+    final dateTextColor = isOverdue ? overdueColor : mutedText;
+
+    // ==========================================
+    // LOCALIZED DATE AND TIME
+    // ==========================================
+
     final formattedDate = MaterialLocalizations.of(context)
         .formatMediumDate(task.dueDate.toLocal());
 
-    // Format the optional due time.
     final formattedTime = task.dueTime?.format(context);
 
-    Color priorityColor;
+    // ==========================================
+    // PRIORITY COLORS
+    // ==========================================
+
+    final Color priorityColor;
+    final Color priorityTextColor;
 
     switch (normalizedPriority) {
       case 'high':
-        priorityColor = Colors.red.shade700;
+        priorityColor = semantic.priorityHigh;
+        priorityTextColor = semantic.onPriorityHigh;
         break;
 
       case 'medium':
-        priorityColor = Colors.orange.shade800;
+        priorityColor = semantic.priorityMedium;
+        priorityTextColor = semantic.onPriorityMedium;
         break;
 
       default:
-        priorityColor = Colors.blueGrey;
+        priorityColor = semantic.priorityLow;
+        priorityTextColor = semantic.onPriorityLow;
     }
 
+    // ==========================================
+    // TASK CARD
+    // ==========================================
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+
       child: Material(
         color: completed ? completedSurface : colors.surface,
 
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(17),
-          side: BorderSide(color: borderColor),
+          borderRadius: BorderRadius.circular(AppRadii.card),
+
+          side: BorderSide(color: cardBorderColor, width: isOverdue ? 1.5 : 1),
         ),
 
         clipBehavior: Clip.antiAlias,
@@ -95,15 +177,19 @@ class TaskCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
 
-          borderRadius: BorderRadius.circular(17),
+          borderRadius: BorderRadius.circular(AppRadii.card),
 
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.lg),
 
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
+
               children: [
+                // ==========================================
                 // COMPLETION CHECKBOX
+                // ==========================================
+
                 SizedBox(
                   width: 48,
                   height: 48,
@@ -115,7 +201,7 @@ class TaskCard extends StatelessWidget {
                     child: InkWell(
                       onTap: onToggle,
 
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppRadii.md),
 
                       child: Center(
                         child: AnimatedContainer(
@@ -126,26 +212,26 @@ class TaskCard extends StatelessWidget {
 
                           decoration: BoxDecoration(
                             color: completed
-                                ? Colors.green.shade800
+                                ? semantic.completion
                                 : colors.surface,
 
                             border: Border.all(
                               color: completed
-                                  ? Colors.green.shade800
-                                  : isDark
-                                  ? colors.outline
-                                  : const Color(0xFFE2E2ED),
+                                  ? semantic.completion
+                                  : colors.outline,
 
                               width: 2,
                             ),
 
-                            borderRadius: BorderRadius.circular(7),
+                            borderRadius: BorderRadius.circular(
+                              AppRadii.checkbox,
+                            ),
                           ),
 
                           child: completed
-                              ? const Icon(
+                              ? Icon(
                                   Icons.check,
-                                  color: Colors.white,
+                                  color: semantic.onCompletion,
                                   size: 20,
                                 )
                               : null,
@@ -155,44 +241,95 @@ class TaskCard extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(width: 6),
+                const SizedBox(width: AppSpacing.sm),
 
+                // ==========================================
                 // TASK INFORMATION
+                // ==========================================
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
 
                     children: [
-                      // PRIORITY AND DIRECTIONAL ARROW
+                      // ==========================================
+                      // PRIORITY, OVERDUE BADGE AND ARROW
+                      // ==========================================
+
                       Row(
                         children: [
-                          Flexible(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
+                          Expanded(
+                            child: Wrap(
+                              spacing: AppSpacing.sm,
+                              runSpacing: AppSpacing.xs,
 
-                              decoration: BoxDecoration(
-                                color: priorityColor,
+                              crossAxisAlignment: WrapCrossAlignment.center,
 
-                                borderRadius: BorderRadius.circular(20),
-                              ),
+                              children: [
+                                // PRIORITY BADGE
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.md,
+                                    vertical: AppSpacing.xs,
+                                  ),
 
-                              child: Text(
-                                priorityLabel,
+                                  decoration: AppDecorations.pill(
+                                    color: priorityColor,
+                                  ),
 
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
+                                  child: Text(
+                                    priorityLabel,
+
+                                    style: TextStyle(
+                                      color: priorityTextColor,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ),
-                              ),
+
+                                // OVERDUE BADGE
+                                if (isOverdue)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.md,
+                                      vertical: AppSpacing.xs,
+                                    ),
+
+                                    decoration: AppDecorations.pill(
+                                      color: overdueBackground,
+                                    ),
+
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+
+                                      children: [
+                                        Icon(
+                                          Icons.warning_amber_rounded,
+                                          size: 14,
+                                          color: overdueColor,
+                                        ),
+
+                                        const SizedBox(width: AppSpacing.xs),
+
+                                        Flexible(
+                                          child: Text(
+                                            translations.overdue,
+
+                                            style: TextStyle(
+                                              color: overdueColor,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
 
-                          const Spacer(),
-
+                          // RTL-compatible navigation arrow.
                           if (onTap != null)
                             Icon(
                               Directionality.of(context) == TextDirection.rtl
@@ -205,9 +342,11 @@ class TaskCard extends StatelessWidget {
                         ],
                       ),
 
-                      const SizedBox(height: 9),
+                      const SizedBox(height: AppSpacing.sm),
 
+                      // ==========================================
                       // TASK TITLE
+                      // ==========================================
                       Text(
                         task.title,
 
@@ -222,9 +361,11 @@ class TaskCard extends StatelessWidget {
                         ),
                       ),
 
-                      // OPTIONAL TASK DESCRIPTION
+                      // ==========================================
+                      // OPTIONAL DESCRIPTION
+                      // ==========================================
                       if (description.isNotEmpty) ...[
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AppSpacing.xs),
 
                         Text(
                           description,
@@ -240,21 +381,21 @@ class TaskCard extends StatelessWidget {
                         ),
                       ],
 
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpacing.md),
 
+                      // ==========================================
                       // CATEGORY
+                      // ==========================================
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.xs,
                         ),
 
                         decoration: BoxDecoration(
-                          color: isDark
-                              ? colors.surfaceContainerHighest
-                              : const Color(0xFFE5EDFF),
+                          color: semantic.flowSurface,
 
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppRadii.sm),
                         ),
 
                         child: Text(
@@ -267,17 +408,19 @@ class TaskCard extends StatelessWidget {
                         ),
                       ),
 
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.md),
 
                       // SEPARATOR
                       Divider(height: 1, thickness: 1, color: borderColor),
 
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpacing.md),
 
+                      // ==========================================
                       // DUE DATE AND OPTIONAL TIME
+                      // ==========================================
                       Wrap(
-                        spacing: 16,
-                        runSpacing: 8,
+                        spacing: AppSpacing.lg,
+                        runSpacing: AppSpacing.sm,
 
                         crossAxisAlignment: WrapCrossAlignment.center,
 
@@ -290,10 +433,10 @@ class TaskCard extends StatelessWidget {
                               Icon(
                                 Icons.calendar_today_outlined,
                                 size: 15,
-                                color: mutedText,
+                                color: dateTextColor,
                               ),
 
-                              const SizedBox(width: 6),
+                              const SizedBox(width: AppSpacing.xs),
 
                               Flexible(
                                 child: Text(
@@ -301,14 +444,18 @@ class TaskCard extends StatelessWidget {
 
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: mutedText,
+                                    color: dateTextColor,
+
+                                    fontWeight: isOverdue
+                                        ? FontWeight.w600
+                                        : FontWeight.normal,
                                   ),
                                 ),
                               ),
                             ],
                           ),
 
-                          // DUE TIME — ONLY IF SELECTED
+                          // DUE TIME
                           if (formattedTime != null)
                             Row(
                               mainAxisSize: MainAxisSize.min,
@@ -317,10 +464,10 @@ class TaskCard extends StatelessWidget {
                                 Icon(
                                   Icons.access_time,
                                   size: 16,
-                                  color: mutedText,
+                                  color: dateTextColor,
                                 ),
 
-                                const SizedBox(width: 6),
+                                const SizedBox(width: AppSpacing.xs),
 
                                 Flexible(
                                   child: Text(
@@ -328,7 +475,7 @@ class TaskCard extends StatelessWidget {
 
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: mutedText,
+                                      color: dateTextColor,
                                     ),
                                   ),
                                 ),
@@ -336,6 +483,35 @@ class TaskCard extends StatelessWidget {
                             ),
                         ],
                       ),
+
+                      // ==========================================
+                      // DYNAMIC OVERDUE DURATION
+                      // ==========================================
+                      if (isOverdue) ...[
+                        const SizedBox(height: AppSpacing.md),
+
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+
+                          children: [
+                            Icon(Icons.schedule, size: 16, color: overdueColor),
+
+                            const SizedBox(width: AppSpacing.xs),
+
+                            Expanded(
+                              child: Text(
+                                overdueLabel,
+
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: overdueColor,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
