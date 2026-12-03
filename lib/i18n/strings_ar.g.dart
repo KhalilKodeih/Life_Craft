@@ -265,6 +265,13 @@ class _Translations$tasks$filters$ar implements Translations$tasks$filters$en {
 	final TranslationsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get title => 'عوامل التصفية';
+	@override String get dueDateRange => 'نطاق تاريخ الاستحقاق';
+	@override String get selectDateRange => 'اختر نطاقًا زمنيًا';
+	@override String dateRangeValue({required Object start, required Object end}) => '${start} إلى ${end}';
+	@override String get clearDateRange => 'مسح النطاق الزمني';
+	@override String get reset => 'إعادة ضبط';
+	@override String get apply => 'تطبيق الفلاتر';
 	@override String get today => 'اليوم';
 	@override String get all => 'الكل';
 	@override String get upcoming => 'القادمة';
@@ -695,6 +702,13 @@ extension on TranslationsAr {
 			'tasks.oneHourOverdue' => 'متأخرة ساعة واحدة',
 			'tasks.hoursOverdue' => ({required Object hours}) => 'مدة التأخير بالساعات: ${hours}',
 			'tasks.oneDayOverdue' => 'متأخرة يومًا واحدًا',
+			'tasks.filters.title' => 'عوامل التصفية',
+			'tasks.filters.dueDateRange' => 'نطاق تاريخ الاستحقاق',
+			'tasks.filters.selectDateRange' => 'اختر نطاقًا زمنيًا',
+			'tasks.filters.dateRangeValue' => ({required Object start, required Object end}) => '${start} إلى ${end}',
+			'tasks.filters.clearDateRange' => 'مسح النطاق الزمني',
+			'tasks.filters.reset' => 'إعادة ضبط',
+			'tasks.filters.apply' => 'تطبيق الفلاتر',
 			'tasks.filters.today' => 'اليوم',
 			'tasks.filters.all' => 'الكل',
 			'tasks.filters.upcoming' => 'القادمة',

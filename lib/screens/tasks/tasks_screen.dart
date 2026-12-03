@@ -14,6 +14,7 @@ import 'utils/task_sorter.dart';
 
 import 'widgets/add_task_button.dart';
 import 'widgets/add_task_sheet.dart';
+import 'widgets/task_filter_sheet.dart';
 import 'widgets/task_filters.dart';
 import 'widgets/task_search_field.dart';
 import 'widgets/tasks_header.dart';
@@ -60,6 +61,7 @@ class _TasksPageState extends State<TasksPage> with WidgetsBindingObserver {
 
   String _selectedFilter = 'Today';
   String _selectedPriority = 'All';
+  DateTimeRange? _selectedDateRange;
   String _searchQuery = '';
 
   bool _isLoading = true;
@@ -219,12 +221,40 @@ class _TasksPageState extends State<TasksPage> with WidgetsBindingObserver {
   // FILTER AND SORT TASKS
   // ==========================================
 
+  Future<void> _showTaskFilters() async {
+    FocusScope.of(context).unfocus();
+
+    final selection = await showModalBottomSheet<TaskFilterSelection>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (_) => TaskFilterSheet(
+        selection: (
+          priority: _selectedPriority,
+          category: _selectedCategory,
+          dateRange: _selectedDateRange,
+        ),
+        customCategories: _customCategories,
+      ),
+    );
+
+    if (!mounted || selection == null) return;
+    setState(() {
+      _selectedPriority = selection.priority;
+      _selectedCategory = selection.category;
+      _selectedDateRange = selection.dateRange;
+      if (_selectedDateRange != null) _selectedFilter = 'All';
+    });
+  }
+
   List<Task> _getFilteredTasks(BuildContext context) {
     final translations = Translations.of(context).tasks;
 
     final today = DateUtils.dateOnly(DateTime.now());
 
     final query = _searchQuery.trim().toLowerCase();
+    final range = _selectedDateRange;
 
     // Map stored categories to translated labels.
     final categoryLabels = {
@@ -238,7 +268,10 @@ class _TasksPageState extends State<TasksPage> with WidgetsBindingObserver {
     final filteredTasks = _tasks.where((task) {
       final taskDate = DateUtils.dateOnly(task.dueDate.toLocal());
 
-      // Use centralized overdue logic from Task model.
+      if (range != null &&
+          (taskDate.isBefore(range.start) || taskDate.isAfter(range.end))) {
+        return false;
+      }
 
       // STATUS FILTER
       bool matchesStatus = true;
@@ -298,7 +331,6 @@ class _TasksPageState extends State<TasksPage> with WidgetsBindingObserver {
           taskCategory.contains(query) ||
           translatedCategory.contains(query);
 
-      // A task must match all three filters.
       final matchesCategory =
           _selectedCategory == 'All' ||
           taskCategory == _selectedCategory.trim().toLowerCase();
@@ -370,14 +402,31 @@ class _TasksPageState extends State<TasksPage> with WidgetsBindingObserver {
                   children: [
                     const SizedBox(height: AppSpacing.md),
 
-                    Text(
-                      translations.myTasks,
-
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.bold,
-                        color: colors.onSurface,
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            translations.myTasks,
+                            style: TextStyle(
+                              fontSize: 30,
+                              fontWeight: FontWeight.bold,
+                              color: colors.onSurface,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        FilledButton.tonalIcon(
+                          onPressed: _showTaskFilters,
+                          icon: Badge(
+                            isLabelVisible:
+                                _selectedPriority != 'All' ||
+                                _selectedCategory != 'All' ||
+                                _selectedDateRange != null,
+                            child: const Icon(Icons.tune),
+                          ),
+                          label: Text(translations.filters.title),
+                        ),
+                      ],
                     ),
 
                     const SizedBox(height: AppSpacing.xl),
@@ -400,34 +449,13 @@ class _TasksPageState extends State<TasksPage> with WidgetsBindingObserver {
                       onSelected: (filter) {
                         setState(() {
                           _selectedFilter = filter;
+                          if (filter != 'All') _selectedDateRange = null;
                         });
                       },
                     ),
 
                     const SizedBox(height: AppSpacing.xl),
 
-                    // PRIORITY FILTER
-                    TaskPriorityFilter(
-                      selectedPriority: _selectedPriority,
-
-                      onSelected: (priority) {
-                        setState(() {
-                          _selectedPriority = priority;
-                        });
-                      },
-                    ),
-
-                    const SizedBox(height: AppSpacing.xl),
-
-                    Text(translations.category),
-                    const SizedBox(height: AppSpacing.sm),
-                    TaskCategoryFilter(
-                      selectedCategory: _selectedCategory,
-                      customCategories: _customCategories,
-                      onSelected: (category) =>
-                          setState(() => _selectedCategory = category),
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
                     // TASK LIST
                     _buildTaskList(context),
 

@@ -107,6 +107,13 @@
     "hoursOverdue": "مدة التأخير بالساعات: $hours",
     "oneDayOverdue": "متأخرة يومًا واحدًا",
     "filters": {
+      "title": "عوامل التصفية",
+      "dueDateRange": "نطاق تاريخ الاستحقاق",
+      "selectDateRange": "اختر نطاقًا زمنيًا",
+      "dateRangeValue": "$start إلى $end",
+      "clearDateRange": "مسح النطاق الزمني",
+      "reset": "إعادة ضبط",
+      "apply": "تطبيق الفلاتر",
       "today": "اليوم",
       "all": "الكل",
       "upcoming": "القادمة",

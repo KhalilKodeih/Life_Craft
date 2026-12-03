@@ -110,6 +110,13 @@
     "saveTask": "Save Task",
     "close": "Close",
     "filters": {
+      "title": "Filters",
+      "dueDateRange": "Due date range",
+      "selectDateRange": "Select date range",
+      "dateRangeValue": "$start – $end",
+      "clearDateRange": "Clear date range",
+      "reset": "Reset",
+      "apply": "Apply filters",
       "today": "Today",
       "all": "All",
       "upcoming": "Upcoming",

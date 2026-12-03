@@ -476,6 +476,27 @@ class Translations$tasks$filters$en {
 
 	// Translations
 
+	/// en: 'Filters'
+	String get title => 'Filters';
+
+	/// en: 'Due date range'
+	String get dueDateRange => 'Due date range';
+
+	/// en: 'Select date range'
+	String get selectDateRange => 'Select date range';
+
+	/// en: '$start – $end'
+	String dateRangeValue({required Object start, required Object end}) => '${start} – ${end}';
+
+	/// en: 'Clear date range'
+	String get clearDateRange => 'Clear date range';
+
+	/// en: 'Reset'
+	String get reset => 'Reset';
+
+	/// en: 'Apply filters'
+	String get apply => 'Apply filters';
+
 	/// en: 'Today'
 	String get today => 'Today';
 
@@ -1285,6 +1306,13 @@ extension on Translations {
 			'tasks.reminderDescription' => 'Notify 15 min prior',
 			'tasks.saveTask' => 'Save Task',
 			'tasks.close' => 'Close',
+			'tasks.filters.title' => 'Filters',
+			'tasks.filters.dueDateRange' => 'Due date range',
+			'tasks.filters.selectDateRange' => 'Select date range',
+			'tasks.filters.dateRangeValue' => ({required Object start, required Object end}) => '${start} – ${end}',
+			'tasks.filters.clearDateRange' => 'Clear date range',
+			'tasks.filters.reset' => 'Reset',
+			'tasks.filters.apply' => 'Apply filters',
 			'tasks.filters.today' => 'Today',
 			'tasks.filters.all' => 'All',
 			'tasks.filters.upcoming' => 'Upcoming',
