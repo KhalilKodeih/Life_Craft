@@ -6,6 +6,7 @@ import '../../database/repositories/document_category_repository.dart';
 import 'models/document_category_model.dart';
 import 'utils/document_search_helper.dart';
 import 'utils/document_category_localizer.dart';
+import 'utils/document_error_localizer.dart';
 import 'widgets/document_category_filter.dart';
 import 'widgets/manage_document_categories_sheet.dart';
 
@@ -40,7 +41,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
   List<String> _categories = [...DocumentCategoryRepository.defaultCategories];
   String? _selectedCategory;
   bool _categoriesReady = false;
-  bool _categoryLoadFailed = false;
+  Object? _categoryLoadError;
 
   final TextEditingController _searchController = TextEditingController();
 
@@ -59,7 +60,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
       _onCategoriesChanged,
       onError: (Object error, StackTrace stackTrace) {
         if (!mounted) return;
-        setState(() => _categoryLoadFailed = true);
+        setState(() => _categoryLoadError = error);
       },
     );
   }
@@ -85,7 +86,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
     setState(() {
       _categories = names;
       _categoriesReady = true;
-      _categoryLoadFailed = false;
+      _categoryLoadError = null;
       if (!names.contains(_selectedCategory)) {
         _selectedCategory = null;
       }
@@ -242,8 +243,14 @@ class _DocumentsPageState extends State<DocumentsPage> {
   Future<void> _viewDocument(Document document) async {
     try {
       await _repository.openDocument(document.id);
-    } catch (_) {
-      _showMessage((t) => t.documents.errors.openError);
+    } catch (error) {
+      _showMessage(
+        (t) => DocumentErrorLocalizer.translate(
+          t,
+          error,
+          fallback: t.documents.errors.openError,
+        ),
+      );
     }
   }
 
@@ -371,8 +378,14 @@ class _DocumentsPageState extends State<DocumentsPage> {
       await _repository.deleteDocument(document.id);
 
       _showMessage((t) => t.documents.messages.deleted);
-    } catch (_) {
-      _showMessage((t) => t.documents.errors.deleteError);
+    } catch (error) {
+      _showMessage(
+        (t) => DocumentErrorLocalizer.translate(
+          t,
+          error,
+          fallback: t.documents.errors.deleteError,
+        ),
+      );
     }
   }
 
@@ -463,7 +476,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
   // ERROR STATE
   // ==========================================
 
-  Widget _buildErrorState() {
+  Widget _buildErrorState(Object error) {
     final t = Translations.of(context).documents;
     final theme = Theme.of(context);
 
@@ -483,7 +496,11 @@ class _DocumentsPageState extends State<DocumentsPage> {
             const SizedBox(height: AppSpacing.lg),
 
             Text(
-              t.errors.loadError,
+              DocumentErrorLocalizer.localize(
+                context,
+                error,
+                fallback: t.errors.loadError,
+              ),
               style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
@@ -543,7 +560,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
 
                 builder: (context, snapshot) {
                   if (snapshot.hasError) {
-                    return _buildErrorState();
+                    return _buildErrorState(snapshot.error!);
                   }
 
                   if (!snapshot.hasData) {
@@ -644,11 +661,15 @@ class _DocumentsPageState extends State<DocumentsPage> {
                               onCategoryChanged: _onCategoryChanged,
                               onManagePressed: _manageCategories,
                             ),
-                            if (!_categoriesReady && !_categoryLoadFailed)
+                            if (!_categoriesReady && _categoryLoadError == null)
                               const LinearProgressIndicator(),
-                            if (_categoryLoadFailed)
+                            if (_categoryLoadError != null)
                               Text(
-                                t.categoryManagement.loadError,
+                                DocumentErrorLocalizer.localize(
+                                  context,
+                                  _categoryLoadError!,
+                                  fallback: t.categoryManagement.loadError,
+                                ),
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: colors.error,
                                 ),
