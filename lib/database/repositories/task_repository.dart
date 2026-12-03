@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:tostore/tostore.dart';
 
 import '../app_database.dart';
+import '../../services/notification_service.dart';
 import '../../screens/tasks/models/task_model.dart';
 
 class TaskRepository {
@@ -40,6 +41,7 @@ class TaskRepository {
     final result = await _db.insert('tasks', task.toMap());
     if (result.hasErrors) throw Exception(result.message);
     await _db.flush();
+    await NotificationService.instance.refresh();
     debugPrint('Task inserted and database flushed: ${task.id}');
   }
 
@@ -56,6 +58,7 @@ class TaskRepository {
     final result = await _db.update('tasks', data).where('id', '=', task.id);
     if (result.hasErrors) throw Exception(result.message);
     await _db.flush();
+    await NotificationService.instance.refresh();
     debugPrint('Task updated and database flushed: ${task.id}');
   }
 
@@ -67,6 +70,7 @@ class TaskRepository {
     final result = await _db.update('tasks', data).where('id', '=', task.id);
     if (result.hasErrors) throw Exception(result.message);
     await _db.flush();
+    await NotificationService.instance.refresh();
     debugPrint('Task details updated and database flushed: ${task.id}');
   }
 
@@ -74,6 +78,7 @@ class TaskRepository {
     final result = await _db.delete('tasks').where('id', '=', id);
     if (result.hasErrors) throw Exception(result.message);
     await _db.flush();
+    await NotificationService.instance.refresh();
     debugPrint('Task deleted and database flushed: $id');
   }
 
@@ -96,6 +101,7 @@ class TaskRepository {
         .where('id', '=', id);
     if (result.hasErrors) throw Exception(result.message);
     await _db.flush();
+    await NotificationService.instance.refresh();
     debugPrint(
       'Task completion updated: ${task.id}, completed: ${task.isCompleted}, completedAt: ${task.completedAt}',
     );
@@ -133,6 +139,7 @@ class TaskRepository {
           .where('completedAt', '=', completedAt.toUtc().toIso8601String());
       if (deleteResult.hasErrors) throw Exception(deleteResult.message);
       await _db.flush();
+      await NotificationService.instance.refresh();
       debugPrint('Conditional cleanup processed for task: ${task.id}');
     }
     debugPrint('Completed task cleanup finished.');

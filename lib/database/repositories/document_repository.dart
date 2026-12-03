@@ -1,6 +1,7 @@
 import 'package:tostore/tostore.dart';
 
 import '../app_database.dart';
+import '../../services/notification_service.dart';
 import '../../core/exceptions/document_exception.dart';
 import '../../screens/documents/models/document_model.dart';
 import '../../services/document_storage_service.dart';
@@ -208,6 +209,7 @@ class DocumentRepository {
         );
       }
       await _flushDatabase(DocumentErrorCode.documentSaveUncertain);
+      await NotificationService.instance.refresh();
     } on DocumentException {
       rethrow;
     } catch (error, stackTrace) {
@@ -302,6 +304,7 @@ class DocumentRepository {
         );
       }
       await _flushDatabase(DocumentErrorCode.documentUpdateUncertain);
+      await NotificationService.instance.refresh();
     } on DocumentException {
       rethrow;
     } catch (error, stackTrace) {
@@ -390,6 +393,7 @@ class DocumentRepository {
     final document = await getDocumentById(id);
     if (document == null) {
       await _flushDatabase(DocumentErrorCode.documentDeleteUncertain);
+      await NotificationService.instance.refresh();
       return;
     }
     // Remove metadata before deleting the physical file.
@@ -402,6 +406,7 @@ class DocumentRepository {
         );
       }
       await _flushDatabase(DocumentErrorCode.documentDeleteUncertain);
+      await NotificationService.instance.refresh();
     } on DocumentException {
       rethrow;
     } catch (error, stackTrace) {

@@ -372,5 +372,26 @@
       "updateUncertain": "Unable to confirm that the document was updated. Please check your document list.",
       "generalError": "Something went wrong. Please try again."
     }
+  },
+
+  "notifications": {
+    "passportNamePattern": "\\\\bpassports?\\\\b",
+    "tasks": {
+      "channelName": "Task reminders",
+      "endOfDay": "Still on today’s list. Finish it tonight or move it to another day.",
+      "dateOnly": "On your list for today. Find a time that works for you.",
+      "beforeDue": "15 minutes left. This task is due at $time.",
+      "dueNow": "It’s $time. This task is due now."
+    },
+    "documents": {
+      "channelName": "Document reminders",
+      "expiry": "Expires $expiry. You have one month to renew or replace it.",
+      "passportSixMonths": "Expires $expiry · 6 months left. Got a trip planned? Check your passport before you book.",
+      "passportFiveMonths": "Expires $expiry · 5 months left. Check which documents you’ll need to renew.",
+      "passportFourMonths": "Expires $expiry · 4 months left. Set aside some time to get your renewal started.",
+      "passportThreeMonths": "Expires $expiry · 3 months left. If you need an appointment, now’s a good time to book it.",
+      "passportTwoMonths": "Expires $expiry · 2 months left. Submit your renewal or check on it if you’ve already applied.",
+      "passportOneMonth": "Expires $expiry · 1 month left. If you still need to renew, make it a priority."
+    }
   }
 }

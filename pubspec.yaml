@@ -11,15 +11,18 @@ dependencies:
   flutter:
     sdk: flutter
 
+  flutter_local_notifications: 21.0.0
   flutter_localizations:
     sdk: flutter
 
+  flutter_timezone: ^5.1.1
   image_picker: ^1.2.4
   intl: ^0.20.3
   open_filex: ^5.0.0
   path_provider: ^2.1.6
   slang: ^4.19.2
   slang_flutter: ^4.19.0
+  timezone: ^0.11.2
   tostore: ^3.6.3
 
 dev_dependencies:

@@ -48,6 +48,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$growth$en growth = Translations$growth$en._(_root);
 	late final Translations$tasks$en tasks = Translations$tasks$en._(_root);
 	late final Translations$documents$en documents = Translations$documents$en._(_root);
+	late final Translations$notifications$en notifications = Translations$notifications$en._(_root);
 }
 
 // Path: home
@@ -400,6 +401,21 @@ class Translations$documents$en {
 	late final Translations$documents$validation$en validation = Translations$documents$validation$en._(_root);
 	late final Translations$documents$messages$en messages = Translations$documents$messages$en._(_root);
 	late final Translations$documents$errors$en errors = Translations$documents$errors$en._(_root);
+}
+
+// Path: notifications
+class Translations$notifications$en {
+	Translations$notifications$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: '\\bpassports?\\b'
+	String get passportNamePattern => '\\bpassports?\\b';
+
+	late final Translations$notifications$tasks$en tasks = Translations$notifications$tasks$en._(_root);
+	late final Translations$notifications$documents$en documents = Translations$notifications$documents$en._(_root);
 }
 
 // Path: home.quickActions
@@ -1206,6 +1222,63 @@ class Translations$documents$errors$en {
 	String get generalError => 'Something went wrong. Please try again.';
 }
 
+// Path: notifications.tasks
+class Translations$notifications$tasks$en {
+	Translations$notifications$tasks$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Task reminders'
+	String get channelName => 'Task reminders';
+
+	/// en: 'Still on today’s list. Finish it tonight or move it to another day.'
+	String get endOfDay => 'Still on today’s list. Finish it tonight or move it to another day.';
+
+	/// en: 'On your list for today. Find a time that works for you.'
+	String get dateOnly => 'On your list for today. Find a time that works for you.';
+
+	/// en: '15 minutes left. This task is due at $time.'
+	String beforeDue({required Object time}) => '15 minutes left. This task is due at ${time}.';
+
+	/// en: 'It’s $time. This task is due now.'
+	String dueNow({required Object time}) => 'It’s ${time}. This task is due now.';
+}
+
+// Path: notifications.documents
+class Translations$notifications$documents$en {
+	Translations$notifications$documents$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Document reminders'
+	String get channelName => 'Document reminders';
+
+	/// en: 'Expires $expiry. You have one month to renew or replace it.'
+	String expiry({required Object expiry}) => 'Expires ${expiry}. You have one month to renew or replace it.';
+
+	/// en: 'Expires $expiry · 6 months left. Got a trip planned? Check your passport before you book.'
+	String passportSixMonths({required Object expiry}) => 'Expires ${expiry} · 6 months left. Got a trip planned? Check your passport before you book.';
+
+	/// en: 'Expires $expiry · 5 months left. Check which documents you’ll need to renew.'
+	String passportFiveMonths({required Object expiry}) => 'Expires ${expiry} · 5 months left. Check which documents you’ll need to renew.';
+
+	/// en: 'Expires $expiry · 4 months left. Set aside some time to get your renewal started.'
+	String passportFourMonths({required Object expiry}) => 'Expires ${expiry} · 4 months left. Set aside some time to get your renewal started.';
+
+	/// en: 'Expires $expiry · 3 months left. If you need an appointment, now’s a good time to book it.'
+	String passportThreeMonths({required Object expiry}) => 'Expires ${expiry} · 3 months left. If you need an appointment, now’s a good time to book it.';
+
+	/// en: 'Expires $expiry · 2 months left. Submit your renewal or check on it if you’ve already applied.'
+	String passportTwoMonths({required Object expiry}) => 'Expires ${expiry} · 2 months left. Submit your renewal or check on it if you’ve already applied.';
+
+	/// en: 'Expires $expiry · 1 month left. If you still need to renew, make it a priority.'
+	String passportOneMonth({required Object expiry}) => 'Expires ${expiry} · 1 month left. If you still need to renew, make it a priority.';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1510,6 +1583,20 @@ extension on Translations {
 			'documents.errors.saveUncertain' => 'Unable to confirm that the document was saved. Close this form and check your document list.',
 			'documents.errors.updateUncertain' => 'Unable to confirm that the document was updated. Please check your document list.',
 			'documents.errors.generalError' => 'Something went wrong. Please try again.',
+			'notifications.passportNamePattern' => '\\bpassports?\\b',
+			'notifications.tasks.channelName' => 'Task reminders',
+			'notifications.tasks.endOfDay' => 'Still on today’s list. Finish it tonight or move it to another day.',
+			'notifications.tasks.dateOnly' => 'On your list for today. Find a time that works for you.',
+			'notifications.tasks.beforeDue' => ({required Object time}) => '15 minutes left. This task is due at ${time}.',
+			'notifications.tasks.dueNow' => ({required Object time}) => 'It’s ${time}. This task is due now.',
+			'notifications.documents.channelName' => 'Document reminders',
+			'notifications.documents.expiry' => ({required Object expiry}) => 'Expires ${expiry}. You have one month to renew or replace it.',
+			'notifications.documents.passportSixMonths' => ({required Object expiry}) => 'Expires ${expiry} · 6 months left. Got a trip planned? Check your passport before you book.',
+			'notifications.documents.passportFiveMonths' => ({required Object expiry}) => 'Expires ${expiry} · 5 months left. Check which documents you’ll need to renew.',
+			'notifications.documents.passportFourMonths' => ({required Object expiry}) => 'Expires ${expiry} · 4 months left. Set aside some time to get your renewal started.',
+			'notifications.documents.passportThreeMonths' => ({required Object expiry}) => 'Expires ${expiry} · 3 months left. If you need an appointment, now’s a good time to book it.',
+			'notifications.documents.passportTwoMonths' => ({required Object expiry}) => 'Expires ${expiry} · 2 months left. Submit your renewal or check on it if you’ve already applied.',
+			'notifications.documents.passportOneMonth' => ({required Object expiry}) => 'Expires ${expiry} · 1 month left. If you still need to renew, make it a priority.',
 			_ => null,
 		};
 	}

@@ -22,6 +22,7 @@ class NotificationService {
   Future<void> _queue = Future.value();
   static const _prefix = 'lifecraft-reminder:';
   static const _leadTime = Duration(minutes: 15);
+  late RegExp _passportName;
   Map<String, int> _scheduledEarlyReminders = {};
   File? _earlyRemindersFile;
 
@@ -48,6 +49,15 @@ class NotificationService {
         ),
       );
       await _loadEarlyReminders();
+
+      final english = await AppLocale.en.build();
+      final arabic = await AppLocale.ar.build();
+      _passportName = RegExp(
+        '${english.notifications.passportNamePattern}|'
+        '${arabic.notifications.passportNamePattern}',
+        caseSensitive: false,
+      );
+
       _ready = true;
       final android = _plugin
           .resolvePlatformSpecificImplementation<
@@ -126,7 +136,8 @@ class NotificationService {
     await _refreshTimezone();
     final tasks = await TaskRepository().getAllTasks();
     final documents = await DocumentRepository().getAllDocuments();
-    final ar = LocaleSettings.currentLocale == AppLocale.ar;
+    final locale = LocaleSettings.currentLocale;
+    final messages = locale.translations.notifications;
     final pending = await _plugin.pendingNotificationRequests();
     final previous = <String, PendingNotificationRequest>{};
     final otherIds = <int>{};
@@ -148,7 +159,7 @@ class NotificationService {
         >();
     final exact = await android?.canScheduleExactNotifications() ?? false;
     final now = tz.TZDateTime.now(tz.local);
-    final timeFormat = DateFormat.jm(ar ? 'ar' : 'en');
+    final timeFormat = DateFormat.jm(locale.languageCode);
     final earlyReminders = <String, int>{};
     final reminders =
         <
@@ -165,12 +176,13 @@ class NotificationService {
       if (task.isCompleted) continue;
       final due = task.dueDate.toLocal();
       final time = task.dueTime;
+      final endOfDay = time == null && !task.reminder;
       final deadline = tz.TZDateTime(
         tz.local,
         due.year,
         due.month,
         due.day,
-        time?.hour ?? 9,
+        time?.hour ?? (endOfDay ? 21 : 9),
         time?.minute ?? 0,
       );
       final key = 'task:${task.id}';
@@ -204,14 +216,13 @@ class NotificationService {
       // Leave an already registered alarm in the queue until the OS handles it.
       final wasPending = notifyEarly ? pendingEarly : pendingAtDueTime;
       if (!deadlineIsFuture && !wasPending) continue;
-      final formattedDue = timeFormat.format(deadline);
-      final body = notifyEarly
-          ? (ar
-                ? 'موعد المهمة بعد 15 دقيقة · $formattedDue'
-                : 'Due in 15 minutes · $formattedDue')
-          : (ar
-                ? 'حان موعد المهمة · $formattedDue'
-                : 'Due now · $formattedDue');
+      final formattedTime = timeFormat.format(deadline);
+      final body = switch ((time != null, endOfDay, notifyEarly)) {
+        (false, true, _) => messages.tasks.endOfDay,
+        (false, false, _) => messages.tasks.dateOnly,
+        (true, _, true) => messages.tasks.beforeDue(time: formattedTime),
+        (true, _, false) => messages.tasks.dueNow(time: formattedTime),
+      };
       reminders.add((
         key: key,
         title: task.title,
@@ -221,31 +232,46 @@ class NotificationService {
         earlyDeadline: notifyEarly ? deadlineMillis : null,
       ));
     }
+    final expiryDateFormat = DateFormat.yMMMd(locale.languageCode);
+    final documentMessages = messages.documents;
     for (final doc in documents) {
       if (!doc.hasActiveReminders) continue;
       final expiry = doc.expiryDate!;
-      for (final days in [30, 7, 1]) {
-        final date = tz.TZDateTime(
-          tz.local,
-          expiry.year,
-          expiry.month,
-          expiry.day - days,
-          9,
-        );
-        if (date.isAfter(now)) {
-          reminders.add((
-            key: 'document:${doc.id}:$days',
-            title: ar
-                ? 'تذكير بانتهاء صلاحية مستند'
-                : 'Document expiry reminder',
-            body: ar
-                ? 'لديك مستند يقترب موعد انتهاء صلاحيته ($days يوم)'
-                : 'A document expires in $days day(s).',
-            date: date,
-            document: true,
-            earlyDeadline: null,
-          ));
-        }
+      final isPassport =
+          _passportName.hasMatch(doc.category) ||
+          _passportName.hasMatch(doc.title);
+      final formattedExpiry = expiryDateFormat.format(expiry);
+      for (var months = isPassport ? 6 : 1; months >= 1; months--) {
+        final date = _documentReminderDate(expiry, months);
+        if (!date.isAfter(now)) continue;
+        reminders.add((
+          key: 'document:${doc.id}:month:$months',
+          title: doc.title,
+          body: switch ((isPassport, months)) {
+            (true, 6) => documentMessages.passportSixMonths(
+              expiry: formattedExpiry,
+            ),
+            (true, 5) => documentMessages.passportFiveMonths(
+              expiry: formattedExpiry,
+            ),
+            (true, 4) => documentMessages.passportFourMonths(
+              expiry: formattedExpiry,
+            ),
+            (true, 3) => documentMessages.passportThreeMonths(
+              expiry: formattedExpiry,
+            ),
+            (true, 2) => documentMessages.passportTwoMonths(
+              expiry: formattedExpiry,
+            ),
+            (true, 1) => documentMessages.passportOneMonth(
+              expiry: formattedExpiry,
+            ),
+            _ => documentMessages.expiry(expiry: formattedExpiry),
+          },
+          date: date,
+          document: true,
+          earlyDeadline: null,
+        ));
       }
     }
     reminders.sort((a, b) {
@@ -296,7 +322,9 @@ class NotificationService {
       final details = NotificationDetails(
         android: AndroidNotificationDetails(
           item.document ? 'document_reminders' : 'task_reminders',
-          item.document ? 'Document reminders' : 'Task reminders',
+          item.document
+              ? messages.documents.channelName
+              : messages.tasks.channelName,
           importance: Importance.high,
           priority: Priority.high,
           visibility: NotificationVisibility.private,
@@ -325,5 +353,13 @@ class NotificationService {
       }
     }
     await _saveEarlyReminders(earlyReminders);
+  }
+
+  tz.TZDateTime _documentReminderDate(DateTime expiry, int months) {
+    // Clamp the day to the target month (e.g. March 31 → February 28 or 29).
+    final month = DateTime.utc(expiry.year, expiry.month - months);
+    final lastDay = DateTime.utc(month.year, month.month + 1, 0).day;
+    final day = expiry.day <= lastDay ? expiry.day : lastDay;
+    return tz.TZDateTime(tz.local, month.year, month.month, day, 9);
   }
 }

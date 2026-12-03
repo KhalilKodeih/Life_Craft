@@ -45,6 +45,7 @@ class TranslationsAr with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$growth$ar growth = _Translations$growth$ar._(_root);
 	@override late final _Translations$tasks$ar tasks = _Translations$tasks$ar._(_root);
 	@override late final _Translations$documents$ar documents = _Translations$documents$ar._(_root);
+	@override late final _Translations$notifications$ar notifications = _Translations$notifications$ar._(_root);
 }
 
 // Path: home
@@ -216,6 +217,18 @@ class _Translations$documents$ar implements Translations$documents$en {
 	@override late final _Translations$documents$validation$ar validation = _Translations$documents$validation$ar._(_root);
 	@override late final _Translations$documents$messages$ar messages = _Translations$documents$messages$ar._(_root);
 	@override late final _Translations$documents$errors$ar errors = _Translations$documents$errors$ar._(_root);
+}
+
+// Path: notifications
+class _Translations$notifications$ar implements Translations$notifications$en {
+	_Translations$notifications$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get passportNamePattern => 'جواز(?:ات)?\\s+(?:ال)?سفر';
+	@override late final _Translations$notifications$tasks$ar tasks = _Translations$notifications$tasks$ar._(_root);
+	@override late final _Translations$notifications$documents$ar documents = _Translations$notifications$documents$ar._(_root);
 }
 
 // Path: home.quickActions
@@ -606,6 +619,37 @@ class _Translations$documents$errors$ar implements Translations$documents$errors
 	@override String get generalError => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.';
 }
 
+// Path: notifications.tasks
+class _Translations$notifications$tasks$ar implements Translations$notifications$tasks$en {
+	_Translations$notifications$tasks$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get channelName => 'تذكيرات المهام';
+	@override String get endOfDay => 'لا تزال هذه المهمة على قائمة اليوم. أنجزها الليلة أو انقلها إلى يوم آخر.';
+	@override String get dateOnly => 'هذه المهمة على قائمة اليوم. اختر وقتًا يناسبك لإنجازها.';
+	@override String beforeDue({required Object time}) => 'بقيت 15 دقيقة. موعد هذه المهمة الساعة ${time}.';
+	@override String dueNow({required Object time}) => 'الساعة الآن ${time}. حان موعد هذه المهمة.';
+}
+
+// Path: notifications.documents
+class _Translations$notifications$documents$ar implements Translations$notifications$documents$en {
+	_Translations$notifications$documents$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get channelName => 'تذكيرات المستندات';
+	@override String expiry({required Object expiry}) => 'تنتهي الصلاحية في ${expiry}. أمامك شهر لتجديد الوثيقة أو استبدالها.';
+	@override String passportSixMonths({required Object expiry}) => 'تنتهي الصلاحية في ${expiry} · تبقّى ٦ أشهر. هل تخطط للسفر؟ تحقّق من صلاحية جوازك قبل الحجز.';
+	@override String passportFiveMonths({required Object expiry}) => 'تنتهي الصلاحية في ${expiry} · تبقّى ٥ أشهر. تحقّق من الوثائق المطلوبة لتجديد جوازك.';
+	@override String passportFourMonths({required Object expiry}) => 'تنتهي الصلاحية في ${expiry} · تبقّى ٤ أشهر. خصّص بعض الوقت لبدء إجراءات التجديد.';
+	@override String passportThreeMonths({required Object expiry}) => 'تنتهي الصلاحية في ${expiry} · تبقّى ٣ أشهر. إذا كنت بحاجة إلى موعد، فهذا وقت مناسب لحجزه.';
+	@override String passportTwoMonths({required Object expiry}) => 'تنتهي الصلاحية في ${expiry} · تبقّى شهران. قدّم طلب التجديد أو تابع حالته إذا كنت قد قدّمته.';
+	@override String passportOneMonth({required Object expiry}) => 'تنتهي الصلاحية في ${expiry} · تبقّى شهر واحد. إذا لم تجدّد جوازك بعد، اجعل التجديد أولوية.';
+}
+
 /// The flat map containing all translations for locale <ar>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -910,6 +954,20 @@ extension on TranslationsAr {
 			'documents.errors.saveUncertain' => 'تعذر التأكد من حفظ المستند. أغلق هذه النافذة وتحقق من قائمة المستندات.',
 			'documents.errors.updateUncertain' => 'تعذر التأكد من تحديث المستند. يرجى التحقق من قائمة المستندات.',
 			'documents.errors.generalError' => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.',
+			'notifications.passportNamePattern' => 'جواز(?:ات)?\\s+(?:ال)?سفر',
+			'notifications.tasks.channelName' => 'تذكيرات المهام',
+			'notifications.tasks.endOfDay' => 'لا تزال هذه المهمة على قائمة اليوم. أنجزها الليلة أو انقلها إلى يوم آخر.',
+			'notifications.tasks.dateOnly' => 'هذه المهمة على قائمة اليوم. اختر وقتًا يناسبك لإنجازها.',
+			'notifications.tasks.beforeDue' => ({required Object time}) => 'بقيت 15 دقيقة. موعد هذه المهمة الساعة ${time}.',
+			'notifications.tasks.dueNow' => ({required Object time}) => 'الساعة الآن ${time}. حان موعد هذه المهمة.',
+			'notifications.documents.channelName' => 'تذكيرات المستندات',
+			'notifications.documents.expiry' => ({required Object expiry}) => 'تنتهي الصلاحية في ${expiry}. أمامك شهر لتجديد الوثيقة أو استبدالها.',
+			'notifications.documents.passportSixMonths' => ({required Object expiry}) => 'تنتهي الصلاحية في ${expiry} · تبقّى ٦ أشهر. هل تخطط للسفر؟ تحقّق من صلاحية جوازك قبل الحجز.',
+			'notifications.documents.passportFiveMonths' => ({required Object expiry}) => 'تنتهي الصلاحية في ${expiry} · تبقّى ٥ أشهر. تحقّق من الوثائق المطلوبة لتجديد جوازك.',
+			'notifications.documents.passportFourMonths' => ({required Object expiry}) => 'تنتهي الصلاحية في ${expiry} · تبقّى ٤ أشهر. خصّص بعض الوقت لبدء إجراءات التجديد.',
+			'notifications.documents.passportThreeMonths' => ({required Object expiry}) => 'تنتهي الصلاحية في ${expiry} · تبقّى ٣ أشهر. إذا كنت بحاجة إلى موعد، فهذا وقت مناسب لحجزه.',
+			'notifications.documents.passportTwoMonths' => ({required Object expiry}) => 'تنتهي الصلاحية في ${expiry} · تبقّى شهران. قدّم طلب التجديد أو تابع حالته إذا كنت قد قدّمته.',
+			'notifications.documents.passportOneMonth' => ({required Object expiry}) => 'تنتهي الصلاحية في ${expiry} · تبقّى شهر واحد. إذا لم تجدّد جوازك بعد، اجعل التجديد أولوية.',
 			_ => null,
 		};
 	}
