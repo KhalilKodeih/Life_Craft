@@ -19,9 +19,16 @@ Persistence              ToStore local database (platform storage)
 Primary dependencies
 - flutter: Flutter SDK
 - flutter_localizations: Flutter SDK
+- file_picker: ^13.4.1
+- flutter_local_notifications: 21.0.0
+- flutter_timezone: ^5.1.1
+- image_picker: ^1.2.4
+- intl: ^0.20.3
+- open_filex: ^5.0.0
 - path_provider: ^2.1.6
 - slang: ^4.19.2
 - slang_flutter: ^4.19.0
+- timezone: ^0.11.2
 - tostore: ^3.6.3
 
 Development dependencies
@@ -31,17 +38,21 @@ Development dependencies
 2. DIRECTORY MAP
 ----------------
 
-flutter_application_1/
+life_craft/
 |-- lib/
 |   |-- main.dart
 |   |-- database/
 |   |   |-- app_database.dart
 |   |   |-- repositories/
 |   |   |   |-- task_repository.dart
-|   |   |   `-- task_category_repository.dart
+|   |   |   |-- task_category_repository.dart
+|   |   |   |-- document_repository.dart
+|   |   |   `-- document_category_repository.dart
 |   |   `-- schemas/
 |   |       |-- task_schema.dart
-|   |       `-- task_category_schema.dart
+|   |       |-- task_category_schema.dart
+|   |       |-- document_schema.dart
+|   |       `-- document_category_schema.dart
 |   |-- i18n/
 |   |   |-- strings.g.dart
 |   |   |-- strings_en.g.dart
@@ -49,7 +60,9 @@ flutter_application_1/
 |   |   |-- strings.i18n.json
 |   |   `-- strings_ar.i18n.json
 |   |-- services/
-|   |   `-- task_cleanup_service.dart
+|   |   |-- task_cleanup_service.dart
+|   |   |-- notification_service.dart
+|   |   `-- document_storage_service.dart
 |   |-- navigation/
 |   |   |-- main_navigation.dart
 |   |   `-- app_bottom_navigation_bar.dart
@@ -64,6 +77,7 @@ flutter_application_1/
 |   |   |       `-- theme_switcher.dart
 |   |   |-- tasks/
 |   |   |   |-- tasks_screen.dart
+|   |   |   |-- task_details_screen.dart
 |   |   |   |-- models/
 |   |   |   |   |-- task_model.dart
 |   |   |   |   `-- task_category_model.dart
@@ -73,13 +87,23 @@ flutter_application_1/
 |   |   |       |-- tasks_header.dart
 |   |   |       |-- task_search_field.dart
 |   |   |       |-- task_filters.dart
+|   |   |       |-- task_filter_sheet.dart
 |   |   |       |-- task_card.dart
 |   |   |       |-- add_task_button.dart
 |   |   |       `-- add_task_sheet.dart
 |   |   |-- growth/
 |   |   |   `-- growth_screen.dart
 |   |   `-- documents/
-|   |       `-- documents_screen.dart
+|   |       |-- documents_screen.dart
+|   |       |-- document_details_screen.dart
+|   |       |-- models/
+|   |       |   |-- document_model.dart
+|   |       |   `-- document_category_model.dart
+|   |       |-- utils/
+|   |       |   |-- document_search_helper.dart
+|   |       |   |-- document_category_localizer.dart
+|   |       |   `-- document_error_localizer.dart
+|   |       `-- widgets/
 |   `-- theme/
 |       |-- app_colors.dart
 |       |-- app_theme.dart
@@ -100,11 +124,13 @@ main() is asynchronous:
 
 1. WidgetsFlutterBinding.ensureInitialized() initializes the Flutter binding.
 2. AppDatabase.initialize() opens the ToStore database and registers task and
-   task-category schemas.
+   task-category, document, and document-category schemas.
 3. LocaleSettings.setLocale(AppLocale.en) selects English before runApp.
-4. TranslationProvider wraps LifeCraftApp and supplies localization state.
-5. LifeCraftApp creates ThemeController and MaterialApp.
-6. TaskCleanupService removes expired completed tasks on startup, when the
+4. NotificationService initializes platform notifications and reconciles
+   scheduled task and document reminders.
+5. TranslationProvider wraps LifeCraftApp and supplies localization state.
+6. LifeCraftApp creates ThemeController and MaterialApp.
+7. TaskCleanupService removes expired completed tasks on startup, when the
    app resumes, and at local midnight.
 
 The app applies AppTheme.light and AppTheme.dark and uses
@@ -116,6 +142,8 @@ main()
   -> WidgetsFlutterBinding.ensureInitialized()
   -> AppDatabase.initialize()
   -> LocaleSettings.setLocale(AppLocale.en)
+  -> NotificationService.initialize()
+  -> NotificationService.refresh()
   -> runApp(TranslationProvider -> LifeCraftApp)
   -> MaterialApp
   -> MainNavigation
@@ -164,7 +192,13 @@ the current locale when the user chooses English or Arabic.
 
 Translation sections cover navigation, home, theme, language, growth, and
 tasks. Task strings include task editing/deletion feedback, due-time labels,
-status/priority filters, and category creation.
+status/priority filters, due-date range controls, and category creation.
+Document strings cover document CRUD, categories, expiry status, storage,
+reminders, and notification channels.
+
+The task filter object includes title, due-date-range labels, reset/apply
+actions, and existing status/priority choices. Its completed and pending
+status entries belong under tasks.filters rather than home.
 
 Regenerate translations from the project root with `dart run slang`.
 
@@ -177,7 +211,9 @@ HOME | lib/screens/home/
   TaskRepository, including live database updates.
 - It shows a time-based greeting, task summary, daily progress, today's task
   cards, theme and language controls, and quick actions.
-- Tasks can be completed or opened for editing from the Home task list.
+- Tasks can be completed from the Home task list or opened in TaskDetailsPage.
+- TaskDetailsPage shows the live task title, description, priority, category,
+  and due date, and provides an Edit Task action.
 - home_quick_actions.dart opens the add-task sheet or navigates to Growth and
   Documents.
 - theme_switcher.dart exposes Light, Dark, and System ThemeMode values.
@@ -188,6 +224,8 @@ TASKS | lib/screens/tasks/
 - It provides search and status, priority, and category filters. Custom
   categories are loaded from the database, and filtering uses translated
   labels for built-in categories.
+- TaskFilterSheet provides the priority, category, and due-date-range filter
+  controls plus reset and apply actions.
 - TaskSorter orders pending tasks before completed tasks, then by due date,
   due time, priority, and ID.
 - TasksPage and HomePage refresh time-dependent task state while active.
@@ -200,8 +238,9 @@ TASKS | lib/screens/tasks/
   notification button.
 - task_search_field.dart displays controlled UI for search text.
 - task_filters.dart defines status, priority, and category filter widgets.
+- task_details_screen.dart displays live task details and routes to edit mode.
 - task_card.dart renders a task and reports completion toggles through a
-  callback; tapping a task opens its editor.
+  callback; tapping a task opens TaskDetailsPage.
 - add_task_button.dart delegates the Add Task press to TasksPage.
 - The default task filters are Today status, All priority, and All category.
 
@@ -211,14 +250,22 @@ Displays the localized "Coming soon" placeholder.
 
 DOCUMENTS | lib/screens/documents/documents_screen.dart
 
-Displays the current Documents placeholder.
+Displays persisted documents with search, status, and category filters.
+Documents can be added, viewed, edited, renewed, deleted, and exported or
+opened through platform file services. The screen provides storage summaries,
+expiry alerts, custom category management, and category/renewal dialogs.
+Document assets are selected with file_picker and image_picker and managed
+through DocumentStorageService.
+- document_details_screen.dart displays the document title, localized category,
+  document number, issue date, expiry date, and a View Document action.
 
-7. TASK DATA AND TASK FLOWS
----------------------------
+7. TASK AND DOCUMENT DATA
+-------------------------
 
 The app uses a local ToStore database named `lifecraft_db`. On native
 platforms, its path comes from `path_provider`; web uses browser storage.
-`AppDatabase` registers `taskSchema` and `taskCategorySchema`.
+`AppDatabase` registers task, task-category, document, and document-category
+schemas.
 
 Task fields include:
 
@@ -244,10 +291,19 @@ and completed-task cleanup. Reads are paginated in batches of 500.
 TaskCategoryRepository provides custom category creation, lookup, and change
 streams.
 
+Document fields include ID, title, category, optional description, issuer,
+issue date, expiry date, optional file/asset metadata, reminder settings,
+and custom category references.
+
+DocumentRepository provides document CRUD, live change streams, expiry
+filtering, and document updates. DocumentCategoryRepository provides custom
+document-category CRUD and live category streams.
+
 Add/edit task flow:
 
-1. Open AddTaskSheet from the Tasks page or Home quick action; tapping an
-   existing task opens the sheet in edit mode.
+1. Open AddTaskSheet from the Tasks page or Home quick action.
+   Tapping an existing task opens TaskDetailsPage; the Edit Task action
+   then opens AddTaskSheet in edit mode.
 2. Enter a required title and optional description, then select priority,
    category, due date/time, and reminder preference.
 3. The form defaults to Medium priority, Work category, today's date, no due
@@ -264,7 +320,25 @@ day when no due time is set. Completed tasks become eligible for automatic
 deletion at the start of the day after completion. Cleanup runs on startup,
 app resume, and local midnight.
 
-8. THEMING
+8. NOTIFICATIONS
+----------------
+
+NotificationService manages Android and iOS local notifications. It initializes
+timezone and notification plugins, requests notification and exact-alarm
+permissions, reconciles the scheduled queue, and serializes refresh operations.
+
+- Task reminders support due-time alerts and a 15-minute early reminder.
+- Date-only tasks use a date-only or end-of-day message.
+- Document reminders are scheduled for monthly expiry alerts and special
+  6-to-1-month passport alerts.
+- Scheduled entries use stable payload keys and bounded Android/iOS queues.
+- Early task reminder state is persisted locally so refreshes do not duplicate
+  alerts.
+- Database mutations remain successful if notification scheduling fails.
+
+Notification refresh runs at startup and when the app resumes.
+
+9. THEMING
 ----------
 
 - app_colors.dart defines shared colors, including brand indigo #4338CA.
@@ -279,7 +353,7 @@ app resume, and local midnight.
 - ThemeSwitcher exposes Light, Dark, and System choices.
 - Home and Tasks read the active ColorScheme for surfaces and text.
 
-9. DEVELOPMENT
+10. DEVELOPMENT
 --------------
 
 Run commands from the project root.
