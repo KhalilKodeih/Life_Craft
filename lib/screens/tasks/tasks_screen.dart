@@ -10,6 +10,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 
 import 'models/task_model.dart';
+import 'task_details_screen.dart';
 import 'utils/task_sorter.dart';
 
 import 'widgets/add_task_button.dart';
@@ -587,8 +588,14 @@ class _TasksPageState extends State<TasksPage> with WidgetsBindingObserver {
           // Toggle completion independently.
           onToggle: () => _toggleTask(task.id),
 
-          // Open the Edit Task sheet.
-          onTap: () => _showEditTaskSheet(task),
+          onTap: () => Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => TaskDetailsPage(
+                task: task,
+                onEdit: _showEditTaskSheet,
+              ),
+            ),
+          ),
         );
       }).toList(),
     );

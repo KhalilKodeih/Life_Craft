@@ -9,6 +9,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/theme_controller.dart';
 
 import '../tasks/models/task_model.dart';
+import '../tasks/task_details_screen.dart';
 import '../tasks/utils/task_sorter.dart';
 import '../tasks/widgets/add_task_sheet.dart';
 
@@ -371,10 +372,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   _toggleTask(id);
                 },
 
-                // Open the task editor.
-                onTaskTap: (task) {
-                  _showEditTaskSheet(task);
-                },
+                onTaskTap: (task) => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => TaskDetailsPage(
+                      task: task,
+                      onEdit: _showEditTaskSheet,
+                    ),
+                  ),
+                ),
               ),
 
             const SizedBox(height: AppSpacing.xxl),

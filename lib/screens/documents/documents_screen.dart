@@ -13,6 +13,7 @@ import 'widgets/manage_document_categories_sheet.dart';
 import '../../database/repositories/document_repository.dart';
 import '../../theme/app_theme.dart';
 import '../../i18n/strings.g.dart';
+import 'document_details_screen.dart';
 import 'models/document_model.dart';
 
 import 'widgets/documents_header.dart';
@@ -733,16 +734,23 @@ class _DocumentsPageState extends State<DocumentsPage> {
                                 bottom: AppSpacing.md,
                               ),
 
-                              child: DocumentCard(
-                                document: document,
-
-                                onView: () => _viewDocument(document),
-
-                                onEdit: () => _editDocument(document),
-
-                                onDelete: () => _deleteDocument(document),
-
-                                onRenew: () => _renewDocument(document),
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => Navigator.of(context).push<void>(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => DocumentDetailsPage(
+                                      document: document,
+                                      onView: () => _viewDocument(document),
+                                    ),
+                                  ),
+                                ),
+                                child: DocumentCard(
+                                  document: document,
+                                  onView: () => _viewDocument(document),
+                                  onEdit: () => _editDocument(document),
+                                  onDelete: () => _deleteDocument(document),
+                                  onRenew: () => _renewDocument(document),
+                                ),
                               ),
                             );
                           }, childCount: filteredDocuments.length),
