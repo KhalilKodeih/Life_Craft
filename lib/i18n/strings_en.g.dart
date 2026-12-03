@@ -73,12 +73,6 @@ class Translations$home$en {
 	/// en: 'Today's tasks'
 	String get todayTasks => 'Today\'s tasks';
 
-	/// en: 'Completed'
-	String get completed => 'Completed';
-
-	/// en: 'Pending'
-	String get pending => 'Pending';
-
 	/// en: 'Daily progress'
 	String get dailyProgress => 'Daily progress';
 
@@ -1225,8 +1219,6 @@ extension on Translations {
 			'home.goodAfternoon' => 'Good afternoon',
 			'home.goodEvening' => 'Good evening',
 			'home.todayTasks' => 'Today\'s tasks',
-			'home.completed' => 'Completed',
-			'home.pending' => 'Pending',
 			'home.dailyProgress' => 'Daily progress',
 			'home.progressDescription' => ({required Object completed, required Object total}) => '${completed} of ${total} tasks completed',
 			'home.viewAll' => 'View all',

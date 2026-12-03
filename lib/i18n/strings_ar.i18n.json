@@ -5,8 +5,6 @@
     "goodAfternoon": "طاب مساؤك",
     "goodEvening": "مساء الخير",
     "todayTasks": "مهام اليوم",
-    "completed": "المكتملة",
-    "pending": "قيد الانتظار",
     "dailyProgress": "التقدم اليومي",
     "progressDescription": "تم إكمال $completed من أصل $total مهام",
     "viewAll": "عرض الكل",

@@ -5,8 +5,6 @@
     "goodAfternoon": "Good afternoon",
     "goodEvening": "Good evening",
     "todayTasks": "Today's tasks",
-    "completed": "Completed",
-    "pending": "Pending",
     "dailyProgress": "Daily progress",
     "progressDescription": "$completed of $total tasks completed",
     "viewAll": "View all",

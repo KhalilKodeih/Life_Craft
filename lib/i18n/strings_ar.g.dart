@@ -59,8 +59,6 @@ class _Translations$home$ar implements Translations$home$en {
 	@override String get goodAfternoon => 'طاب مساؤك';
 	@override String get goodEvening => 'مساء الخير';
 	@override String get todayTasks => 'مهام اليوم';
-	@override String get completed => 'المكتملة';
-	@override String get pending => 'قيد الانتظار';
 	@override String get dailyProgress => 'التقدم اليومي';
 	@override String progressDescription({required Object completed, required Object total}) => 'تم إكمال ${completed} من أصل ${total} مهام';
 	@override String get viewAll => 'عرض الكل';
@@ -621,8 +619,6 @@ extension on TranslationsAr {
 			'home.goodAfternoon' => 'طاب مساؤك',
 			'home.goodEvening' => 'مساء الخير',
 			'home.todayTasks' => 'مهام اليوم',
-			'home.completed' => 'المكتملة',
-			'home.pending' => 'قيد الانتظار',
 			'home.dailyProgress' => 'التقدم اليومي',
 			'home.progressDescription' => ({required Object completed, required Object total}) => 'تم إكمال ${completed} من أصل ${total} مهام',
 			'home.viewAll' => 'عرض الكل',

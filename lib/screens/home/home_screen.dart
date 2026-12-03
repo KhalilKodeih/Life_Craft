@@ -14,7 +14,6 @@ import '../tasks/widgets/add_task_sheet.dart';
 
 import 'widgets/home_quick_actions.dart';
 import 'widgets/theme_switcher.dart';
-import 'widgets/home_task_summary.dart';
 import 'widgets/home_daily_progress.dart';
 import 'widgets/home_today_tasks.dart';
 
@@ -328,16 +327,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             const SizedBox(height: AppSpacing.xxl),
 
             // ==========================================
-            // TASK SUMMARY AND DAILY PROGRESS
+            // DAILY PROGRESS
             // ==========================================
             if (!_isLoading && !_hasError) ...[
-              HomeTaskSummary(
-                totalTasks: totalTasks,
-                completedTasks: completedTasks,
-              ),
-
-              const SizedBox(height: AppSpacing.xl),
-
               HomeDailyProgress(
                 totalTasks: totalTasks,
                 completedTasks: completedTasks,
@@ -510,8 +502,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       );
 
       // No manual refresh is required.
-      // The database stream updates the task list,
-      // task summary and daily progress automatically.
+      // The database stream updates the task list and daily progress automatically.
     } catch (error) {
       debugPrint('Home failed to open task editor: $error');
 
