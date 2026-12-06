@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:tostore/tostore.dart';
 
+import 'schemas/growth_schema.dart';
 import 'schemas/task_schema.dart';
 import 'schemas/task_category_schema.dart';
 
@@ -36,6 +37,7 @@ class AppDatabase {
         taskCategorySchema,
         documentSchema,
         documentCategorySchema,
+        growthSchema,
       ],
     );
 

@@ -111,7 +111,57 @@ class _Translations$growth$ar implements Translations$growth$en {
 	final TranslationsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get comingSoon => 'قريبًا...';
+	@override String streak({required Object days}) => 'سلسلة الاستمرار: ${days} يوم';
+	@override String weeklyCompletion({required Object percent}) => 'الإنجاز الأسبوعي: ${percent}';
+	@override String get streakHint => 'عدد الأيام المتتالية التي أُنجزت فيها كل العادات المجدولة.';
+	@override String get weeklyRhythm => 'الإيقاع الأسبوعي';
+	@override String get consistencyScore => 'درجة المواظبة';
+	@override String get consistencyHint => 'متوسط الإنجاز اليومي في الأيام المجدولة حتى الآن هذا الأسبوع.';
+	@override String consistencyIndex({required Object percent}) => 'المتوسط: ${percent}';
+	@override String dayProgress({required Object day, required Object done, required Object total}) => '${day}: أُنجز ${done} من ${total}';
+	@override String noScheduledHabits({required Object day}) => '${day}: لا عادات مجدولة';
+	@override String futureDay({required Object day}) => '${day}: قادم';
+	@override String get todayHabits => 'عادات اليوم';
+	@override String get allHabits => 'كل العادات';
+	@override String get addHabit => 'عادة جديدة';
+	@override String get editHabit => 'تعديل العادة';
+	@override String get reorder => 'إعادة الترتيب';
+	@override String get finishReorder => 'تم';
+	@override String get emptyHabits => 'أضف عادة لتبدأ بتتبّع أسبوعك.';
+	@override String get noHabitsToday => 'لا عادات مجدولة اليوم.';
+	@override String get daily => 'يوميًا';
+	@override String get weekdays => 'من الاثنين إلى الجمعة';
+	@override String get schedule => 'الجدول';
+	@override String habitStreak({required Object days}) => 'الاستمرار: ${days} يوم';
+	@override String get goals => 'الأهداف الرئيسية';
+	@override String get newGoal => 'هدف جديد';
+	@override String get editGoal => 'تعديل الهدف';
+	@override String get emptyGoals => 'أضف هدفًا لتتبُّع تقدّمك.';
+	@override String get skills => 'تطوير المهارات';
+	@override String get newSkill => 'مهارة جديدة';
+	@override String get editSkill => 'تعديل المهارة';
+	@override String get emptySkills => 'أضف مهارة لتتبُّع تدريبك.';
+	@override String goalProgress({required Object done, required Object target}) => '${done} من ${target}';
+	@override String skillProgress({required Object done, required Object target}) => 'جلسات التدريب: ${done} من ${target}';
+	@override String percentComplete({required Object percent}) => 'الإنجاز: ${percent}';
+	@override String get target => 'العدد المستهدف';
+	@override String get completed => 'العدد المُنجز';
+	@override String get targetSessions => 'جلسات التدريب المستهدفة';
+	@override String get completedSessions => 'جلسات التدريب المُنجزة';
+	@override String get name => 'الاسم';
+	@override String get nameRequired => 'أدخل اسمًا.';
+	@override String get targetRequired => 'أدخل عددًا صحيحًا أكبر من صفر.';
+	@override String get completedInvalid => 'أدخل عددًا صحيحًا من صفر إلى العدد المستهدف.';
+	@override String get save => 'حفظ';
+	@override String get cancel => 'إلغاء';
+	@override String get edit => 'تعديل';
+	@override String get delete => 'حذف';
+	@override String get deleteTitle => 'هل تريد حذف هذا العنصر؟';
+	@override String deleteMessage({required Object name}) => 'ستتم إزالة «${name}».';
+	@override String get loadFailed => 'تعذّر تحميل بيانات التطوّر.';
+	@override String get saveFailed => 'تعذّر حفظ التغيير.';
+	@override String get retry => 'إعادة المحاولة';
+	@override String get quote => 'الخطوات الصغيرة المتكررة تبني عادات تدوم.';
 }
 
 // Path: tasks
@@ -680,7 +730,57 @@ extension on TranslationsAr {
 			'theme.system' => 'النظام',
 			'theme.changeTheme' => 'تغيير المظهر',
 			'language.changeLanguage' => 'تغيير اللغة',
-			'growth.comingSoon' => 'قريبًا...',
+			'growth.streak' => ({required Object days}) => 'سلسلة الاستمرار: ${days} يوم',
+			'growth.weeklyCompletion' => ({required Object percent}) => 'الإنجاز الأسبوعي: ${percent}',
+			'growth.streakHint' => 'عدد الأيام المتتالية التي أُنجزت فيها كل العادات المجدولة.',
+			'growth.weeklyRhythm' => 'الإيقاع الأسبوعي',
+			'growth.consistencyScore' => 'درجة المواظبة',
+			'growth.consistencyHint' => 'متوسط الإنجاز اليومي في الأيام المجدولة حتى الآن هذا الأسبوع.',
+			'growth.consistencyIndex' => ({required Object percent}) => 'المتوسط: ${percent}',
+			'growth.dayProgress' => ({required Object day, required Object done, required Object total}) => '${day}: أُنجز ${done} من ${total}',
+			'growth.noScheduledHabits' => ({required Object day}) => '${day}: لا عادات مجدولة',
+			'growth.futureDay' => ({required Object day}) => '${day}: قادم',
+			'growth.todayHabits' => 'عادات اليوم',
+			'growth.allHabits' => 'كل العادات',
+			'growth.addHabit' => 'عادة جديدة',
+			'growth.editHabit' => 'تعديل العادة',
+			'growth.reorder' => 'إعادة الترتيب',
+			'growth.finishReorder' => 'تم',
+			'growth.emptyHabits' => 'أضف عادة لتبدأ بتتبّع أسبوعك.',
+			'growth.noHabitsToday' => 'لا عادات مجدولة اليوم.',
+			'growth.daily' => 'يوميًا',
+			'growth.weekdays' => 'من الاثنين إلى الجمعة',
+			'growth.schedule' => 'الجدول',
+			'growth.habitStreak' => ({required Object days}) => 'الاستمرار: ${days} يوم',
+			'growth.goals' => 'الأهداف الرئيسية',
+			'growth.newGoal' => 'هدف جديد',
+			'growth.editGoal' => 'تعديل الهدف',
+			'growth.emptyGoals' => 'أضف هدفًا لتتبُّع تقدّمك.',
+			'growth.skills' => 'تطوير المهارات',
+			'growth.newSkill' => 'مهارة جديدة',
+			'growth.editSkill' => 'تعديل المهارة',
+			'growth.emptySkills' => 'أضف مهارة لتتبُّع تدريبك.',
+			'growth.goalProgress' => ({required Object done, required Object target}) => '${done} من ${target}',
+			'growth.skillProgress' => ({required Object done, required Object target}) => 'جلسات التدريب: ${done} من ${target}',
+			'growth.percentComplete' => ({required Object percent}) => 'الإنجاز: ${percent}',
+			'growth.target' => 'العدد المستهدف',
+			'growth.completed' => 'العدد المُنجز',
+			'growth.targetSessions' => 'جلسات التدريب المستهدفة',
+			'growth.completedSessions' => 'جلسات التدريب المُنجزة',
+			'growth.name' => 'الاسم',
+			'growth.nameRequired' => 'أدخل اسمًا.',
+			'growth.targetRequired' => 'أدخل عددًا صحيحًا أكبر من صفر.',
+			'growth.completedInvalid' => 'أدخل عددًا صحيحًا من صفر إلى العدد المستهدف.',
+			'growth.save' => 'حفظ',
+			'growth.cancel' => 'إلغاء',
+			'growth.edit' => 'تعديل',
+			'growth.delete' => 'حذف',
+			'growth.deleteTitle' => 'هل تريد حذف هذا العنصر؟',
+			'growth.deleteMessage' => ({required Object name}) => 'ستتم إزالة «${name}».',
+			'growth.loadFailed' => 'تعذّر تحميل بيانات التطوّر.',
+			'growth.saveFailed' => 'تعذّر حفظ التغيير.',
+			'growth.retry' => 'إعادة المحاولة',
+			'growth.quote' => 'الخطوات الصغيرة المتكررة تبني عادات تدوم.',
 			'tasks.addTask' => 'إضافة مهمة',
 			'tasks.addNewTask' => 'إضافة مهمة جديدة',
 			'tasks.taskTitle' => 'عنوان المهمة',

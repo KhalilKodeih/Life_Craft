@@ -154,8 +154,158 @@ class Translations$growth$en {
 
 	// Translations
 
-	/// en: 'Coming soon...'
-	String get comingSoon => 'Coming soon...';
+	/// en: '$days-day streak'
+	String streak({required Object days}) => '${days}-day streak';
+
+	/// en: '$percent weekly completion'
+	String weeklyCompletion({required Object percent}) => '${percent} weekly completion';
+
+	/// en: 'Days in a row with all scheduled habits checked off.'
+	String get streakHint => 'Days in a row with all scheduled habits checked off.';
+
+	/// en: 'Weekly Rhythm'
+	String get weeklyRhythm => 'Weekly Rhythm';
+
+	/// en: 'Consistency Score'
+	String get consistencyScore => 'Consistency Score';
+
+	/// en: 'Average daily completion across scheduled days so far this week.'
+	String get consistencyHint => 'Average daily completion across scheduled days so far this week.';
+
+	/// en: '$percent average'
+	String consistencyIndex({required Object percent}) => '${percent} average';
+
+	/// en: '$day: $done of $total complete'
+	String dayProgress({required Object day, required Object done, required Object total}) => '${day}: ${done} of ${total} complete';
+
+	/// en: '$day: No habits scheduled'
+	String noScheduledHabits({required Object day}) => '${day}: No habits scheduled';
+
+	/// en: '$day: Upcoming'
+	String futureDay({required Object day}) => '${day}: Upcoming';
+
+	/// en: 'Today's Habits'
+	String get todayHabits => 'Today\'s Habits';
+
+	/// en: 'All Habits'
+	String get allHabits => 'All Habits';
+
+	/// en: 'New Habit'
+	String get addHabit => 'New Habit';
+
+	/// en: 'Edit Habit'
+	String get editHabit => 'Edit Habit';
+
+	/// en: 'Reorder'
+	String get reorder => 'Reorder';
+
+	/// en: 'Done'
+	String get finishReorder => 'Done';
+
+	/// en: 'Add a habit to start tracking your week.'
+	String get emptyHabits => 'Add a habit to start tracking your week.';
+
+	/// en: 'You have no habits scheduled today.'
+	String get noHabitsToday => 'You have no habits scheduled today.';
+
+	/// en: 'Daily'
+	String get daily => 'Daily';
+
+	/// en: 'Monday to Friday'
+	String get weekdays => 'Monday to Friday';
+
+	/// en: 'Schedule'
+	String get schedule => 'Schedule';
+
+	/// en: '$days-day streak'
+	String habitStreak({required Object days}) => '${days}-day streak';
+
+	/// en: 'Key Goals'
+	String get goals => 'Key Goals';
+
+	/// en: 'New Goal'
+	String get newGoal => 'New Goal';
+
+	/// en: 'Edit Goal'
+	String get editGoal => 'Edit Goal';
+
+	/// en: 'Add a goal to track your progress.'
+	String get emptyGoals => 'Add a goal to track your progress.';
+
+	/// en: 'Skills Growth'
+	String get skills => 'Skills Growth';
+
+	/// en: 'New Skill'
+	String get newSkill => 'New Skill';
+
+	/// en: 'Edit Skill'
+	String get editSkill => 'Edit Skill';
+
+	/// en: 'Add a skill to track your practice.'
+	String get emptySkills => 'Add a skill to track your practice.';
+
+	/// en: '$done / $target'
+	String goalProgress({required Object done, required Object target}) => '${done} / ${target}';
+
+	/// en: '$done / $target practice sessions'
+	String skillProgress({required Object done, required Object target}) => '${done} / ${target} practice sessions';
+
+	/// en: '$percent complete'
+	String percentComplete({required Object percent}) => '${percent} complete';
+
+	/// en: 'Target count'
+	String get target => 'Target count';
+
+	/// en: 'Completed count'
+	String get completed => 'Completed count';
+
+	/// en: 'Target practice sessions'
+	String get targetSessions => 'Target practice sessions';
+
+	/// en: 'Completed practice sessions'
+	String get completedSessions => 'Completed practice sessions';
+
+	/// en: 'Name'
+	String get name => 'Name';
+
+	/// en: 'Enter a name.'
+	String get nameRequired => 'Enter a name.';
+
+	/// en: 'Enter a whole number greater than zero.'
+	String get targetRequired => 'Enter a whole number greater than zero.';
+
+	/// en: 'Enter a whole number from zero to the target.'
+	String get completedInvalid => 'Enter a whole number from zero to the target.';
+
+	/// en: 'Save'
+	String get save => 'Save';
+
+	/// en: 'Cancel'
+	String get cancel => 'Cancel';
+
+	/// en: 'Edit'
+	String get edit => 'Edit';
+
+	/// en: 'Delete'
+	String get delete => 'Delete';
+
+	/// en: 'Delete this entry?'
+	String get deleteTitle => 'Delete this entry?';
+
+	/// en: '“$name” will be removed.'
+	String deleteMessage({required Object name}) => '“${name}” will be removed.';
+
+	/// en: 'Growth data could not be loaded.'
+	String get loadFailed => 'Growth data could not be loaded.';
+
+	/// en: 'Your change could not be saved.'
+	String get saveFailed => 'Your change could not be saved.';
+
+	/// en: 'Retry'
+	String get retry => 'Retry';
+
+	/// en: 'Small steps, repeated often, build lasting habits.'
+	String get quote => 'Small steps, repeated often, build lasting habits.';
 }
 
 // Path: tasks
@@ -1309,7 +1459,57 @@ extension on Translations {
 			'theme.system' => 'System',
 			'theme.changeTheme' => 'Change theme',
 			'language.changeLanguage' => 'Change language',
-			'growth.comingSoon' => 'Coming soon...',
+			'growth.streak' => ({required Object days}) => '${days}-day streak',
+			'growth.weeklyCompletion' => ({required Object percent}) => '${percent} weekly completion',
+			'growth.streakHint' => 'Days in a row with all scheduled habits checked off.',
+			'growth.weeklyRhythm' => 'Weekly Rhythm',
+			'growth.consistencyScore' => 'Consistency Score',
+			'growth.consistencyHint' => 'Average daily completion across scheduled days so far this week.',
+			'growth.consistencyIndex' => ({required Object percent}) => '${percent} average',
+			'growth.dayProgress' => ({required Object day, required Object done, required Object total}) => '${day}: ${done} of ${total} complete',
+			'growth.noScheduledHabits' => ({required Object day}) => '${day}: No habits scheduled',
+			'growth.futureDay' => ({required Object day}) => '${day}: Upcoming',
+			'growth.todayHabits' => 'Today\'s Habits',
+			'growth.allHabits' => 'All Habits',
+			'growth.addHabit' => 'New Habit',
+			'growth.editHabit' => 'Edit Habit',
+			'growth.reorder' => 'Reorder',
+			'growth.finishReorder' => 'Done',
+			'growth.emptyHabits' => 'Add a habit to start tracking your week.',
+			'growth.noHabitsToday' => 'You have no habits scheduled today.',
+			'growth.daily' => 'Daily',
+			'growth.weekdays' => 'Monday to Friday',
+			'growth.schedule' => 'Schedule',
+			'growth.habitStreak' => ({required Object days}) => '${days}-day streak',
+			'growth.goals' => 'Key Goals',
+			'growth.newGoal' => 'New Goal',
+			'growth.editGoal' => 'Edit Goal',
+			'growth.emptyGoals' => 'Add a goal to track your progress.',
+			'growth.skills' => 'Skills Growth',
+			'growth.newSkill' => 'New Skill',
+			'growth.editSkill' => 'Edit Skill',
+			'growth.emptySkills' => 'Add a skill to track your practice.',
+			'growth.goalProgress' => ({required Object done, required Object target}) => '${done} / ${target}',
+			'growth.skillProgress' => ({required Object done, required Object target}) => '${done} / ${target} practice sessions',
+			'growth.percentComplete' => ({required Object percent}) => '${percent} complete',
+			'growth.target' => 'Target count',
+			'growth.completed' => 'Completed count',
+			'growth.targetSessions' => 'Target practice sessions',
+			'growth.completedSessions' => 'Completed practice sessions',
+			'growth.name' => 'Name',
+			'growth.nameRequired' => 'Enter a name.',
+			'growth.targetRequired' => 'Enter a whole number greater than zero.',
+			'growth.completedInvalid' => 'Enter a whole number from zero to the target.',
+			'growth.save' => 'Save',
+			'growth.cancel' => 'Cancel',
+			'growth.edit' => 'Edit',
+			'growth.delete' => 'Delete',
+			'growth.deleteTitle' => 'Delete this entry?',
+			'growth.deleteMessage' => ({required Object name}) => '“${name}” will be removed.',
+			'growth.loadFailed' => 'Growth data could not be loaded.',
+			'growth.saveFailed' => 'Your change could not be saved.',
+			'growth.retry' => 'Retry',
+			'growth.quote' => 'Small steps, repeated often, build lasting habits.',
 			'tasks.addTask' => 'Add Task',
 			'tasks.addNewTask' => 'Add New Task',
 			'tasks.taskTitle' => 'Task Title',
