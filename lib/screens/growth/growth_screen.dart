@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../database/repositories/growth_repository.dart';
+import '../../database/repositories/task_repository.dart';
 import '../../i18n/strings.g.dart';
 import '../../theme/app_theme.dart';
+import '../tasks/models/task_model.dart';
 import 'models/growth_data.dart';
 import 'widgets/growth_editor.dart';
 import 'widgets/growth_overview.dart';
@@ -19,6 +21,7 @@ class GrowthPage extends StatefulWidget {
 class _GrowthPageState extends State<GrowthPage> with WidgetsBindingObserver {
   final _repository = GrowthRepository.instance;
   late Future<GrowthData> _load;
+  late Stream<({List<Task> tasks, Set<String> archived})> _taskUpdates;
   DateTime _today = growthToday();
   Timer? _midnight;
   bool _saving = false;
@@ -29,7 +32,14 @@ class _GrowthPageState extends State<GrowthPage> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _load = _repository.load();
+    _watchTasks();
     _scheduleMidnight();
+  }
+
+  void _watchTasks() {
+    _taskUpdates = TaskRepository().watchTasks().asyncMap((tasks) async {
+      return (tasks: tasks, archived: await _repository.archivedTaskIds());
+    });
   }
 
   @override
@@ -111,6 +121,90 @@ class _GrowthPageState extends State<GrowthPage> with WidgetsBindingObserver {
     } else {
       targets[targets.indexOf(target)] = result;
     }
+    await _save(data, data.copyWith(targets: targets));
+  }
+
+  void _logProgress(GrowthData data, GrowthTarget target, int change) {
+    final targets = [...data.targets];
+    targets[targets.indexOf(target)] = target.copyWith(
+      completed: target.completed + change,
+    );
+    _save(data, data.copyWith(targets: targets));
+  }
+
+  Future<void> _editLinkedTasks(
+    GrowthData data,
+    GrowthTarget target,
+    List<Task> tasks,
+    Set<String> archived,
+  ) async {
+    final selected = {...target.taskIds};
+    final missingIds = selected.difference(
+      tasks.map((task) => task.id).toSet(),
+    );
+    final t = Translations.of(context).growth;
+    final result = await showDialog<Set<String>>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(
+            target.type == GrowthTargetType.goal ? t.milestones : t.linkedTasks,
+          ),
+          scrollable: true,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(t.linkTasksHint),
+              if (tasks.isEmpty && missingIds.isEmpty) Text(t.noTasksToLink),
+              for (final task in tasks)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(task.title),
+                  subtitle: Text(
+                    task.isCompleted ? t.taskComplete : t.taskPending,
+                  ),
+                  value: selected.contains(task.id),
+                  onChanged: (checked) => setDialogState(() {
+                    if (checked == true) {
+                      selected.add(task.id);
+                    } else {
+                      selected.remove(task.id);
+                    }
+                  }),
+                ),
+              for (final id in missingIds)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    archived.contains(id) ? t.archivedTask : t.unavailableTask,
+                  ),
+                  value: selected.contains(id),
+                  onChanged: (checked) => setDialogState(() {
+                    if (checked == true) {
+                      selected.add(id);
+                    } else {
+                      selected.remove(id);
+                    }
+                  }),
+                ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(t.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, selected),
+              child: Text(t.save),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (result == null || !mounted) return;
+    final targets = [...data.targets];
+    targets[targets.indexOf(target)] = target.copyWith(taskIds: result);
     await _save(data, data.copyWith(targets: targets));
   }
 
@@ -200,13 +294,42 @@ class _GrowthPageState extends State<GrowthPage> with WidgetsBindingObserver {
           if (data == null) {
             return const Center(child: CircularProgressIndicator());
           }
-          return _dashboard(data, translations);
+          return StreamBuilder(
+            stream: _taskUpdates,
+            builder: (context, snapshot) {
+              final taskData = snapshot.data;
+              final tasks = taskData?.tasks ?? const <Task>[];
+              final archived = taskData?.archived ?? const <String>{};
+              final completed = {
+                ...archived.difference(tasks.map((task) => task.id).toSet()),
+                for (final task in tasks)
+                  if (task.isCompleted) task.id,
+              };
+              return _dashboard(
+                data,
+                translations,
+                tasks: tasks,
+                completedTasks: completed,
+                archivedTasks: archived,
+                taskLinksReady: taskData != null && !snapshot.hasError,
+                taskLinksFailed: snapshot.hasError,
+              );
+            },
+          );
         },
       ),
     );
   }
 
-  Widget _dashboard(GrowthData data, Translations translations) {
+  Widget _dashboard(
+    GrowthData data,
+    Translations translations, {
+    required List<Task> tasks,
+    required Set<String> completedTasks,
+    required Set<String> archivedTasks,
+    required bool taskLinksReady,
+    required bool taskLinksFailed,
+  }) {
     final t = translations.growth;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -308,8 +431,21 @@ class _GrowthPageState extends State<GrowthPage> with WidgetsBindingObserver {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             sliver: SliverList.list(
               children: [
+                if (taskLinksFailed)
+                  TextButton(
+                    onPressed: () => setState(_watchTasks),
+                    child: Text(t.retryLinkedTasks),
+                  ),
                 for (final type in GrowthTargetType.values)
-                  ..._targetSection(data, type, t),
+                  ..._targetSection(
+                    data,
+                    type,
+                    t,
+                    tasks: tasks,
+                    completedTasks: completedTasks,
+                    archivedTasks: archivedTasks,
+                    taskLinksReady: taskLinksReady,
+                  ),
                 const SizedBox(height: AppSpacing.lg),
                 Card(
                   color: semantic.searchSurface,
@@ -433,8 +569,12 @@ class _GrowthPageState extends State<GrowthPage> with WidgetsBindingObserver {
   List<Widget> _targetSection(
     GrowthData data,
     GrowthTargetType type,
-    Translations$growth$en t,
-  ) {
+    Translations$growth$en t, {
+    required List<Task> tasks,
+    required Set<String> completedTasks,
+    required Set<String> archivedTasks,
+    required bool taskLinksReady,
+  }) {
     final isGoal = type == GrowthTargetType.goal;
     final targets = data.targets
         .where((target) => target.type == type)
@@ -458,6 +598,19 @@ class _GrowthPageState extends State<GrowthPage> with WidgetsBindingObserver {
         for (final target in targets)
           _TargetCard(
             target: target,
+            completed: target.effectiveCompleted(completedTasks),
+            linkedDone: target.taskIds.intersection(completedTasks).length,
+            onLog:
+                (taskLinksReady || target.taskIds.isEmpty) &&
+                    target.effectiveCompleted(completedTasks) < target.target
+                ? () => _logProgress(data, target, 1)
+                : null,
+            onUndo: target.completed > 0
+                ? () => _logProgress(data, target, -1)
+                : null,
+            onLinkTasks: taskLinksReady
+                ? () => _editLinkedTasks(data, target, tasks, archivedTasks)
+                : null,
             onEdit: () => _editTarget(data, type, target),
             onDelete: () => _deleteTarget(data, target),
           ),
@@ -544,11 +697,21 @@ class _EmptyGrowthCard extends StatelessWidget {
 class _TargetCard extends StatelessWidget {
   const _TargetCard({
     required this.target,
+    required this.completed,
+    required this.linkedDone,
+    required this.onLog,
+    required this.onUndo,
+    required this.onLinkTasks,
     required this.onEdit,
     required this.onDelete,
   });
 
   final GrowthTarget target;
+  final int completed;
+  final int linkedDone;
+  final VoidCallback? onLog;
+  final VoidCallback? onUndo;
+  final VoidCallback? onLinkTasks;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -558,10 +721,11 @@ class _TargetCard extends StatelessWidget {
     final theme = Theme.of(context);
     final semantic = AppSemanticColors.of(context);
     final isGoal = target.type == GrowthTargetType.goal;
-    final done = growthCount(context, target.completed);
+    final done = growthCount(context, completed);
+    final progress = completed / target.target;
     final total = growthCount(context, target.target);
     final percent = t.percentComplete(
-      percent: growthPercent(context, target.progress),
+      percent: growthPercent(context, progress),
     );
 
     return Padding(
@@ -590,7 +754,7 @@ class _TargetCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               LinearProgressIndicator(
-                value: target.progress,
+                value: progress,
                 minHeight: AppSpacing.sm,
                 borderRadius: BorderRadius.circular(AppRadii.pill),
                 backgroundColor: semantic.progressTrack,
@@ -599,6 +763,34 @@ class _TargetCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(percent, style: theme.textTheme.labelMedium),
+              if (target.taskIds.isNotEmpty)
+                Text(
+                  t.linkedTaskCount(
+                    done: growthCount(context, linkedDone),
+                    total: growthCount(context, target.taskIds.length),
+                  ),
+                ),
+              Wrap(
+                spacing: AppSpacing.sm,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  TextButton.icon(
+                    onPressed: onLog,
+                    icon: const Icon(Icons.add),
+                    label: Text(isGoal ? t.logProgress : t.logPractice),
+                  ),
+                  TextButton(
+                    onPressed: onLinkTasks,
+                    child: Text(isGoal ? t.milestones : t.linkedTasks),
+                  ),
+                  if (onUndo != null)
+                    IconButton(
+                      onPressed: onUndo,
+                      tooltip: t.undoProgress,
+                      icon: const Icon(Icons.undo),
+                    ),
+                ],
+              ),
             ],
           ),
         ),

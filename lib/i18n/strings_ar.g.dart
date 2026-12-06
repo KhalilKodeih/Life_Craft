@@ -111,6 +111,20 @@ class _Translations$growth$ar implements Translations$growth$en {
 	final TranslationsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get logProgress => 'تسجيل تقدّم';
+	@override String get logPractice => 'تسجيل جلسة تدريب';
+	@override String get undoProgress => 'التراجع عن إدخال يدوي واحد';
+	@override String get milestones => 'مراحل الهدف';
+	@override String get linkedTasks => 'المهام المرتبطة';
+	@override String get linkTasksHint => 'تضيف كل مهمة مرتبطة مكتملة وحدة واحدة إلى تقدّمك.';
+	@override String get noTasksToLink => 'أنشئ مهمة في صفحة المهام لربطها هنا.';
+	@override String get taskComplete => 'مكتملة';
+	@override String get taskPending => 'قيد الانتظار';
+	@override String get archivedTask => 'مهمة مكتملة مؤرشفة';
+	@override String get unavailableTask => 'مهمة غير متاحة';
+	@override String linkedTaskCount({required Object done, required Object total}) => 'اكتملت ${done} من أصل ${total} من المهام المرتبطة';
+	@override String weeklyCheckIns({required Object done, required Object total}) => 'اكتمل ${done} من أصل ${total} من تسجيلات العادات المجدولة هذا الأسبوع';
+	@override String get retryLinkedTasks => 'إعادة محاولة تحميل المهام المرتبطة';
 	@override String streak({required Object days}) => 'سلسلة الاستمرار: ${days} يوم';
 	@override String weeklyCompletion({required Object percent}) => 'الإنجاز الأسبوعي: ${percent}';
 	@override String get streakHint => 'عدد الأيام المتتالية التي أُنجزت فيها كل العادات المجدولة.';
@@ -730,6 +744,20 @@ extension on TranslationsAr {
 			'theme.system' => 'النظام',
 			'theme.changeTheme' => 'تغيير المظهر',
 			'language.changeLanguage' => 'تغيير اللغة',
+			'growth.logProgress' => 'تسجيل تقدّم',
+			'growth.logPractice' => 'تسجيل جلسة تدريب',
+			'growth.undoProgress' => 'التراجع عن إدخال يدوي واحد',
+			'growth.milestones' => 'مراحل الهدف',
+			'growth.linkedTasks' => 'المهام المرتبطة',
+			'growth.linkTasksHint' => 'تضيف كل مهمة مرتبطة مكتملة وحدة واحدة إلى تقدّمك.',
+			'growth.noTasksToLink' => 'أنشئ مهمة في صفحة المهام لربطها هنا.',
+			'growth.taskComplete' => 'مكتملة',
+			'growth.taskPending' => 'قيد الانتظار',
+			'growth.archivedTask' => 'مهمة مكتملة مؤرشفة',
+			'growth.unavailableTask' => 'مهمة غير متاحة',
+			'growth.linkedTaskCount' => ({required Object done, required Object total}) => 'اكتملت ${done} من أصل ${total} من المهام المرتبطة',
+			'growth.weeklyCheckIns' => ({required Object done, required Object total}) => 'اكتمل ${done} من أصل ${total} من تسجيلات العادات المجدولة هذا الأسبوع',
+			'growth.retryLinkedTasks' => 'إعادة محاولة تحميل المهام المرتبطة',
 			'growth.streak' => ({required Object days}) => 'سلسلة الاستمرار: ${days} يوم',
 			'growth.weeklyCompletion' => ({required Object percent}) => 'الإنجاز الأسبوعي: ${percent}',
 			'growth.streakHint' => 'عدد الأيام المتتالية التي أُنجزت فيها كل العادات المجدولة.',

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
-/// UTC dates represent local calendar days, so adding a day works across DST.
+/// Represents today's local calendar date in UTC so day arithmetic
+/// stays consistent across daylight saving time changes.
 DateTime growthToday() {
   final local = DateTime.now();
   return DateTime.utc(local.year, local.month, local.day);
@@ -20,7 +21,7 @@ class Habit {
 
   final String title;
 
-  /// Each change applies from its effective date onward.
+  /// Each schedule change applies from its effective date onward.
   final Map<String, HabitSchedule> schedules;
   final Set<String> checkIns;
   final String? archivedFrom;
@@ -40,6 +41,7 @@ class Habit {
     final key = growthDayKey(day);
     final archiveDate = archivedFrom;
     if (archiveDate != null && key.compareTo(archiveDate) >= 0) return false;
+
     return switch (scheduleOn(key)) {
       HabitSchedule.daily => true,
       HabitSchedule.weekdays => day.weekday <= DateTime.friday,
@@ -103,20 +105,37 @@ class GrowthTarget {
     required this.type,
     required this.target,
     required this.completed,
+    this.taskIds = const {},
   });
 
   final String title;
   final GrowthTargetType type;
   final int target;
   final int completed;
+  final Set<String> taskIds;
 
   double get progress => completed / target;
+
+  int effectiveCompleted(Set<String> completedTaskIds) =>
+      (completed + taskIds.intersection(completedTaskIds).length).clamp(
+        0,
+        target,
+      );
+
+  GrowthTarget copyWith({int? completed, Set<String>? taskIds}) => GrowthTarget(
+    title: title,
+    type: type,
+    target: target,
+    completed: completed ?? this.completed,
+    taskIds: taskIds ?? this.taskIds,
+  );
 
   factory GrowthTarget.fromJson(Map<String, dynamic> json) => GrowthTarget(
     title: json['title'] as String,
     type: GrowthTargetType.values.byName(json['type'] as String),
     target: json['target'] as int,
     completed: json['completed'] as int,
+    taskIds: (json['taskIds'] as List<dynamic>?)?.cast<String>().toSet() ?? {},
   );
 
   Map<String, dynamic> toJson() => {
@@ -124,6 +143,7 @@ class GrowthTarget {
     'type': type.name,
     'target': target,
     'completed': completed,
+    'taskIds': taskIds.toList(),
   };
 }
 
@@ -185,11 +205,14 @@ class HabitStatistics {
   Iterable<HabitDay> get elapsedDays =>
       week.where((day) => !day.date.isAfter(today) && day.scheduled > 0);
 
-  double get weeklyCompletion {
-    final total = elapsedDays.fold(0, (sum, day) => sum + day.scheduled);
-    final completed = elapsedDays.fold(0, (sum, day) => sum + day.completed);
-    return total == 0 ? 0 : completed / total;
-  }
+  int get weeklyScheduled =>
+      elapsedDays.fold(0, (sum, day) => sum + day.scheduled);
+
+  int get weeklyCompleted =>
+      elapsedDays.fold(0, (sum, day) => sum + day.completed);
+
+  double get weeklyCompletion =>
+      weeklyScheduled == 0 ? 0 : weeklyCompleted / weeklyScheduled;
 
   double get consistency {
     final days = elapsedDays;

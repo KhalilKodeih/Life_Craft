@@ -154,6 +154,48 @@ class Translations$growth$en {
 
 	// Translations
 
+	/// en: 'Log progress'
+	String get logProgress => 'Log progress';
+
+	/// en: 'Log practice'
+	String get logPractice => 'Log practice';
+
+	/// en: 'Undo one manual entry'
+	String get undoProgress => 'Undo one manual entry';
+
+	/// en: 'Milestones'
+	String get milestones => 'Milestones';
+
+	/// en: 'Linked tasks'
+	String get linkedTasks => 'Linked tasks';
+
+	/// en: 'Each completed linked task adds one to your progress.'
+	String get linkTasksHint => 'Each completed linked task adds one to your progress.';
+
+	/// en: 'Create a task in Tasks to link it here.'
+	String get noTasksToLink => 'Create a task in Tasks to link it here.';
+
+	/// en: 'Complete'
+	String get taskComplete => 'Complete';
+
+	/// en: 'Pending'
+	String get taskPending => 'Pending';
+
+	/// en: 'Archived completed task'
+	String get archivedTask => 'Archived completed task';
+
+	/// en: 'Unavailable task'
+	String get unavailableTask => 'Unavailable task';
+
+	/// en: '$done of $total linked tasks complete'
+	String linkedTaskCount({required Object done, required Object total}) => '${done} of ${total} linked tasks complete';
+
+	/// en: '$done of $total scheduled check-ins complete this week'
+	String weeklyCheckIns({required Object done, required Object total}) => '${done} of ${total} scheduled check-ins complete this week';
+
+	/// en: 'Retry loading linked tasks'
+	String get retryLinkedTasks => 'Retry loading linked tasks';
+
 	/// en: '$days-day streak'
 	String streak({required Object days}) => '${days}-day streak';
 
@@ -1459,6 +1501,20 @@ extension on Translations {
 			'theme.system' => 'System',
 			'theme.changeTheme' => 'Change theme',
 			'language.changeLanguage' => 'Change language',
+			'growth.logProgress' => 'Log progress',
+			'growth.logPractice' => 'Log practice',
+			'growth.undoProgress' => 'Undo one manual entry',
+			'growth.milestones' => 'Milestones',
+			'growth.linkedTasks' => 'Linked tasks',
+			'growth.linkTasksHint' => 'Each completed linked task adds one to your progress.',
+			'growth.noTasksToLink' => 'Create a task in Tasks to link it here.',
+			'growth.taskComplete' => 'Complete',
+			'growth.taskPending' => 'Pending',
+			'growth.archivedTask' => 'Archived completed task',
+			'growth.unavailableTask' => 'Unavailable task',
+			'growth.linkedTaskCount' => ({required Object done, required Object total}) => '${done} of ${total} linked tasks complete',
+			'growth.weeklyCheckIns' => ({required Object done, required Object total}) => '${done} of ${total} scheduled check-ins complete this week',
+			'growth.retryLinkedTasks' => 'Retry loading linked tasks',
 			'growth.streak' => ({required Object days}) => '${days}-day streak',
 			'growth.weeklyCompletion' => ({required Object percent}) => '${percent} weekly completion',
 			'growth.streakHint' => 'Days in a row with all scheduled habits checked off.',

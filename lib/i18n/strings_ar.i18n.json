@@ -33,7 +33,22 @@
   "language": {
     "changeLanguage": "تغيير اللغة"
   },
+
   "growth": {
+    "logProgress": "تسجيل تقدّم",
+    "logPractice": "تسجيل جلسة تدريب",
+    "undoProgress": "التراجع عن إدخال يدوي واحد",
+    "milestones": "مراحل الهدف",
+    "linkedTasks": "المهام المرتبطة",
+    "linkTasksHint": "تضيف كل مهمة مرتبطة مكتملة وحدة واحدة إلى تقدّمك.",
+    "noTasksToLink": "أنشئ مهمة في صفحة المهام لربطها هنا.",
+    "taskComplete": "مكتملة",
+    "taskPending": "قيد الانتظار",
+    "archivedTask": "مهمة مكتملة مؤرشفة",
+    "unavailableTask": "مهمة غير متاحة",
+    "linkedTaskCount": "اكتملت $done من أصل $total من المهام المرتبطة",
+    "weeklyCheckIns": "اكتمل $done من أصل $total من تسجيلات العادات المجدولة هذا الأسبوع",
+    "retryLinkedTasks": "إعادة محاولة تحميل المهام المرتبطة",
     "streak": "سلسلة الاستمرار: $days يوم",
     "weeklyCompletion": "الإنجاز الأسبوعي: $percent",
     "streakHint": "عدد الأيام المتتالية التي أُنجزت فيها كل العادات المجدولة.",
@@ -86,6 +101,7 @@
     "retry": "إعادة المحاولة",
     "quote": "الخطوات الصغيرة المتكررة تبني عادات تدوم."
   },
+
   "tasks": {
     "addTask": "إضافة مهمة",
     "addNewTask": "إضافة مهمة جديدة",

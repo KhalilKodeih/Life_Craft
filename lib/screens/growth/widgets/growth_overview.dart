@@ -328,6 +328,13 @@ class _ConsistencyCard extends StatelessWidget {
               ],
             ),
             const Divider(height: AppSpacing.xxl),
+            Text(
+              t.weeklyCheckIns(
+                done: growthCount(context, statistics.weeklyCompleted),
+                total: growthCount(context, statistics.weeklyScheduled),
+              ),
+              style: theme.textTheme.labelMedium,
+            ),
             Text(t.consistencyHint, style: theme.textTheme.bodySmall),
           ],
         ),

@@ -22,6 +22,7 @@ class GrowthEditor extends StatefulWidget {
 
 class _GrowthEditorState extends State<GrowthEditor> {
   final _form = GlobalKey<FormState>();
+
   late final _name = TextEditingController(
     text: widget.habit?.title ?? widget.target?.title,
   );
@@ -44,7 +45,7 @@ class _GrowthEditorState extends State<GrowthEditor> {
   }
 
   int? _readCount(String? value) {
-    // Support Western, Arabic-Indic and Eastern Arabic-Indic digit keyboards.
+    // Support Western, Arabic-Indic and Eastern Arabic-Indic digits.
     final text = (value ?? '').trim().replaceAllMapped(RegExp('[٠-٩۰-۹]'), (
       match,
     ) {
@@ -58,6 +59,7 @@ class _GrowthEditorState extends State<GrowthEditor> {
 
   void _submit() {
     if (!_form.currentState!.validate()) return;
+
     final name = _name.text.trim();
     final type = widget.targetType;
     if (type != null) {
@@ -68,6 +70,7 @@ class _GrowthEditorState extends State<GrowthEditor> {
           type: type,
           target: _readCount(_target.text)!,
           completed: _readCount(_completed.text)!,
+          taskIds: widget.target?.taskIds ?? const {},
         ),
       );
       return;
@@ -91,6 +94,7 @@ class _GrowthEditorState extends State<GrowthEditor> {
       null => widget.habit == null ? t.addHabit : t.editHabit,
     };
     final isSkill = widget.targetType == GrowthTargetType.skill;
+
     return AlertDialog(
       title: Text(title),
       scrollable: true,
@@ -147,6 +151,7 @@ class _GrowthEditorState extends State<GrowthEditor> {
                 validator: (value) {
                   final count = _readCount(value);
                   final target = _readCount(_target.text);
+
                   return count == null || (target != null && count > target)
                       ? t.completedInvalid
                       : null;

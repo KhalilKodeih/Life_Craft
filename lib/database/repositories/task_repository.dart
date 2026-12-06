@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:tostore/tostore.dart';
 
 import '../app_database.dart';
+import 'growth_repository.dart';
 import '../../services/notification_service.dart';
 import '../../screens/tasks/models/task_model.dart';
 
@@ -132,6 +133,8 @@ class TaskRepository {
       if (hook != null) {
         await hook(task.id);
       }
+      await GrowthRepository.instance.preserveTaskProgress(_db, task.id);
+
       final deleteResult = await _db
           .delete('tasks')
           .where('id', '=', task.id)
