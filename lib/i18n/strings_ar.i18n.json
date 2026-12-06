@@ -35,6 +35,9 @@
   },
 
   "growth": {
+    "reminder": "التذكير",
+    "reminderOff": "متوقف",
+    "removeReminder": "إيقاف التذكير",
     "logProgress": "تسجيل تقدّم",
     "logPractice": "تسجيل جلسة تدريب",
     "undoProgress": "التراجع عن إدخال يدوي واحد",
@@ -97,6 +100,7 @@
     "deleteTitle": "هل تريد حذف هذا العنصر؟",
     "deleteMessage": "ستتم إزالة «$name».",
     "loadFailed": "تعذّر تحميل بيانات التطوّر.",
+    "reminderItemMissing": "لم يعد عنصر التطوّر هذا موجودًا.",
     "saveFailed": "تعذّر حفظ التغيير.",
     "retry": "إعادة المحاولة",
     "quote": "الخطوات الصغيرة المتكررة تبني عادات تدوم."
@@ -119,6 +123,7 @@
     "noMatchingTasks": "لا توجد مهام مطابقة",
     "noMatchingTasksDescription": "جرّب تغيير عوامل التصفية أو البحث.",
     "taskLoadError": "تعذر تحميل المهام. حاول مرة أخرى.",
+    "reminderTaskMissing": "لم تعد هذه المهمة موجودة.",
     "retry": "إعادة المحاولة",
     "pastDateError": "لا يمكن أن يكون تاريخ الاستحقاق في الماضي.",
     "priorities": {
@@ -438,6 +443,12 @@
   },
 
   "notifications": {
+    "growth": {
+      "channelName": "تذكيرات التطوّر",
+      "habit": "حان وقت تسجيل عادتك.",
+      "goal": "تقدّم الهدف: أُنجز $done من أصل $target.",
+      "skill": "تقدّم التدريب: أُنجزت $done من أصل $target جلسة."
+    },
     "passportNamePattern": "جواز(?:ات)?\\\\s+(?:ال)?سفر",
     "tasks": {
       "channelName": "تذكيرات المهام",

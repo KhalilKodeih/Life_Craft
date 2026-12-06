@@ -15,10 +15,10 @@ class GrowthPage extends StatefulWidget {
   const GrowthPage({super.key});
 
   @override
-  State<GrowthPage> createState() => _GrowthPageState();
+  State<GrowthPage> createState() => GrowthPageState();
 }
 
-class _GrowthPageState extends State<GrowthPage> with WidgetsBindingObserver {
+class GrowthPageState extends State<GrowthPage> with WidgetsBindingObserver {
   final _repository = GrowthRepository.instance;
   late Future<GrowthData> _load;
   late Stream<({List<Task> tasks, Set<String> archived})> _taskUpdates;
@@ -26,6 +26,49 @@ class _GrowthPageState extends State<GrowthPage> with WidgetsBindingObserver {
   Timer? _midnight;
   bool _saving = false;
   bool _showAllHabits = false;
+
+  Future<void> openReminderItem(String id, GrowthTargetType? type) async {
+    late final GrowthData data;
+    try {
+      data = await _load;
+    } catch (error) {
+      debugPrint('Failed to load growth reminder item $id: $error');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(Translations.of(context).growth.loadFailed)),
+        );
+      }
+      return;
+    }
+
+    if (!mounted) return;
+    if (type == null) {
+      final matches = data.habits.where((habit) => habit.id == id);
+      if (matches.isEmpty) {
+        _showReminderItemMissing();
+        return;
+      }
+      await _editHabit(data, matches.first);
+      return;
+    }
+
+    final matches = data.targets.where(
+      (target) => target.id == id && target.type == type,
+    );
+    if (matches.isEmpty) {
+      _showReminderItemMissing();
+      return;
+    }
+    await _editTarget(data, type, matches.first);
+  }
+
+  void _showReminderItemMissing() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(Translations.of(context).growth.reminderItemMissing),
+      ),
+    );
+  }
 
   @override
   void initState() {

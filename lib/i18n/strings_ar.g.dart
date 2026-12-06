@@ -111,6 +111,9 @@ class _Translations$growth$ar implements Translations$growth$en {
 	final TranslationsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get reminder => 'التذكير';
+	@override String get reminderOff => 'متوقف';
+	@override String get removeReminder => 'إيقاف التذكير';
 	@override String get logProgress => 'تسجيل تقدّم';
 	@override String get logPractice => 'تسجيل جلسة تدريب';
 	@override String get undoProgress => 'التراجع عن إدخال يدوي واحد';
@@ -173,6 +176,7 @@ class _Translations$growth$ar implements Translations$growth$en {
 	@override String get deleteTitle => 'هل تريد حذف هذا العنصر؟';
 	@override String deleteMessage({required Object name}) => 'ستتم إزالة «${name}».';
 	@override String get loadFailed => 'تعذّر تحميل بيانات التطوّر.';
+	@override String get reminderItemMissing => 'لم يعد عنصر التطوّر هذا موجودًا.';
 	@override String get saveFailed => 'تعذّر حفظ التغيير.';
 	@override String get retry => 'إعادة المحاولة';
 	@override String get quote => 'الخطوات الصغيرة المتكررة تبني عادات تدوم.';
@@ -201,6 +205,7 @@ class _Translations$tasks$ar implements Translations$tasks$en {
 	@override String get noMatchingTasks => 'لا توجد مهام مطابقة';
 	@override String get noMatchingTasksDescription => 'جرّب تغيير عوامل التصفية أو البحث.';
 	@override String get taskLoadError => 'تعذر تحميل المهام. حاول مرة أخرى.';
+	@override String get reminderTaskMissing => 'لم تعد هذه المهمة موجودة.';
 	@override String get retry => 'إعادة المحاولة';
 	@override String get pastDateError => 'لا يمكن أن يكون تاريخ الاستحقاق في الماضي.';
 	@override late final _Translations$tasks$priorities$ar priorities = _Translations$tasks$priorities$ar._(_root);
@@ -290,6 +295,7 @@ class _Translations$notifications$ar implements Translations$notifications$en {
 	final TranslationsAr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Translations$notifications$growth$ar growth = _Translations$notifications$growth$ar._(_root);
 	@override String get passportNamePattern => 'جواز(?:ات)?\\s+(?:ال)?سفر';
 	@override late final _Translations$notifications$tasks$ar tasks = _Translations$notifications$tasks$ar._(_root);
 	@override late final _Translations$notifications$documents$ar documents = _Translations$notifications$documents$ar._(_root);
@@ -683,6 +689,19 @@ class _Translations$documents$errors$ar implements Translations$documents$errors
 	@override String get generalError => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.';
 }
 
+// Path: notifications.growth
+class _Translations$notifications$growth$ar implements Translations$notifications$growth$en {
+	_Translations$notifications$growth$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get channelName => 'تذكيرات التطوّر';
+	@override String get habit => 'حان وقت تسجيل عادتك.';
+	@override String goal({required Object done, required Object target}) => 'تقدّم الهدف: أُنجز ${done} من أصل ${target}.';
+	@override String skill({required Object done, required Object target}) => 'تقدّم التدريب: أُنجزت ${done} من أصل ${target} جلسة.';
+}
+
 // Path: notifications.tasks
 class _Translations$notifications$tasks$ar implements Translations$notifications$tasks$en {
 	_Translations$notifications$tasks$ar._(this._root);
@@ -744,6 +763,9 @@ extension on TranslationsAr {
 			'theme.system' => 'النظام',
 			'theme.changeTheme' => 'تغيير المظهر',
 			'language.changeLanguage' => 'تغيير اللغة',
+			'growth.reminder' => 'التذكير',
+			'growth.reminderOff' => 'متوقف',
+			'growth.removeReminder' => 'إيقاف التذكير',
 			'growth.logProgress' => 'تسجيل تقدّم',
 			'growth.logPractice' => 'تسجيل جلسة تدريب',
 			'growth.undoProgress' => 'التراجع عن إدخال يدوي واحد',
@@ -806,6 +828,7 @@ extension on TranslationsAr {
 			'growth.deleteTitle' => 'هل تريد حذف هذا العنصر؟',
 			'growth.deleteMessage' => ({required Object name}) => 'ستتم إزالة «${name}».',
 			'growth.loadFailed' => 'تعذّر تحميل بيانات التطوّر.',
+			'growth.reminderItemMissing' => 'لم يعد عنصر التطوّر هذا موجودًا.',
 			'growth.saveFailed' => 'تعذّر حفظ التغيير.',
 			'growth.retry' => 'إعادة المحاولة',
 			'growth.quote' => 'الخطوات الصغيرة المتكررة تبني عادات تدوم.',
@@ -825,6 +848,7 @@ extension on TranslationsAr {
 			'tasks.noMatchingTasks' => 'لا توجد مهام مطابقة',
 			'tasks.noMatchingTasksDescription' => 'جرّب تغيير عوامل التصفية أو البحث.',
 			'tasks.taskLoadError' => 'تعذر تحميل المهام. حاول مرة أخرى.',
+			'tasks.reminderTaskMissing' => 'لم تعد هذه المهمة موجودة.',
 			'tasks.retry' => 'إعادة المحاولة',
 			'tasks.pastDateError' => 'لا يمكن أن يكون تاريخ الاستحقاق في الماضي.',
 			'tasks.priorities.low' => 'منخفضة',
@@ -1082,6 +1106,10 @@ extension on TranslationsAr {
 			'documents.errors.saveUncertain' => 'تعذر التأكد من حفظ المستند. أغلق هذه النافذة وتحقق من قائمة المستندات.',
 			'documents.errors.updateUncertain' => 'تعذر التأكد من تحديث المستند. يرجى التحقق من قائمة المستندات.',
 			'documents.errors.generalError' => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.',
+			'notifications.growth.channelName' => 'تذكيرات التطوّر',
+			'notifications.growth.habit' => 'حان وقت تسجيل عادتك.',
+			'notifications.growth.goal' => ({required Object done, required Object target}) => 'تقدّم الهدف: أُنجز ${done} من أصل ${target}.',
+			'notifications.growth.skill' => ({required Object done, required Object target}) => 'تقدّم التدريب: أُنجزت ${done} من أصل ${target} جلسة.',
 			'notifications.passportNamePattern' => 'جواز(?:ات)?\\s+(?:ال)?سفر',
 			'notifications.tasks.channelName' => 'تذكيرات المهام',
 			'notifications.tasks.endOfDay' => 'لا تزال هذه المهمة على قائمة اليوم. أنجزها الليلة أو انقلها إلى يوم آخر.',

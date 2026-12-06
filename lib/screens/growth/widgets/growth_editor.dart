@@ -36,6 +36,21 @@ class _GrowthEditorState extends State<GrowthEditor> {
       widget.habit?.scheduleOn(growthDayKey(growthToday())) ??
       HabitSchedule.daily;
 
+  late int? _reminderMinutes =
+      widget.habit?.reminderMinutes ?? widget.target?.reminderMinutes;
+
+  Future<void> _pickReminderTime() async {
+    final minutes = _reminderMinutes;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: minutes == null
+          ? const TimeOfDay(hour: 9, minute: 0)
+          : TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _reminderMinutes = picked.hour * 60 + picked.minute);
+  }
+
   @override
   void dispose() {
     _name.dispose();
@@ -66,11 +81,13 @@ class _GrowthEditorState extends State<GrowthEditor> {
       Navigator.pop(
         context,
         GrowthTarget(
+          id: widget.target?.id,
           title: name,
           type: type,
           target: _readCount(_target.text)!,
           completed: _readCount(_completed.text)!,
           taskIds: widget.target?.taskIds ?? const {},
+          reminderMinutes: _reminderMinutes,
         ),
       );
       return;
@@ -79,8 +96,17 @@ class _GrowthEditorState extends State<GrowthEditor> {
     final today = growthDayKey(growthToday());
     Navigator.pop(
       context,
-      widget.habit?.edit(name, _schedule, today) ??
-          Habit(title: name, schedules: {today: _schedule}),
+      widget.habit?.edit(
+            name,
+            _schedule,
+            today,
+            reminderMinutes: _reminderMinutes,
+          ) ??
+          Habit(
+            title: name,
+            schedules: {today: _schedule},
+            reminderMinutes: _reminderMinutes,
+          ),
     );
   }
 
@@ -94,6 +120,10 @@ class _GrowthEditorState extends State<GrowthEditor> {
       null => widget.habit == null ? t.addHabit : t.editHabit,
     };
     final isSkill = widget.targetType == GrowthTargetType.skill;
+    final minutes = _reminderMinutes;
+    final reminderTime = minutes == null
+        ? null
+        : TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
 
     return AlertDialog(
       title: Text(title),
@@ -158,6 +188,21 @@ class _GrowthEditorState extends State<GrowthEditor> {
                 },
               ),
             ],
+            const SizedBox(height: AppSpacing.sm),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.notifications_outlined),
+              title: Text(t.reminder),
+              subtitle: Text(reminderTime?.format(context) ?? t.reminderOff),
+              onTap: _pickReminderTime,
+              trailing: reminderTime == null
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.close),
+                      tooltip: t.removeReminder,
+                      onPressed: () => setState(() => _reminderMinutes = null),
+                    ),
+            ),
           ],
         ),
       ),

@@ -5,6 +5,7 @@ import '../../../database/repositories/task_category_repository.dart';
 import '../../../theme/app_theme.dart';
 import '../../../i18n/strings.g.dart';
 import '../models/task_model.dart';
+import 'task_deletion.dart';
 
 class AddTaskSheet extends StatefulWidget {
   const AddTaskSheet({super.key, this.task});
@@ -16,6 +17,8 @@ class AddTaskSheet extends StatefulWidget {
   @override
   State<AddTaskSheet> createState() => _AddTaskSheetState();
 }
+
+enum TaskEditResult { deleted }
 
 class _AddTaskSheetState extends State<AddTaskSheet> {
   static const _builtInCategories = [
@@ -1064,49 +1067,8 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
   Future<void> _confirmDelete() async {
     if (_isSaving || widget.task == null) return;
 
-    FocusScope.of(context).unfocus();
-
-    final translations = Translations.of(context).tasks;
-    final colors = Theme.of(context).colorScheme;
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-
-      builder: (dialogContext) {
-        return AlertDialog(
-          icon: Icon(Icons.delete_outline, color: colors.error, size: 36),
-
-          title: Text(translations.deleteConfirmationTitle),
-
-          content: Text(translations.deleteConfirmationMessage),
-
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, false);
-              },
-
-              child: Text(translations.cancel),
-            ),
-
-            FilledButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, true);
-              },
-
-              style: FilledButton.styleFrom(
-                backgroundColor: colors.error,
-                foregroundColor: colors.onError,
-              ),
-
-              child: Text(translations.delete),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (!mounted || confirmed != true) return;
+    final confirmed = await confirmTaskDeletion(context);
+    if (!mounted || !confirmed) return;
 
     await _deleteTask();
   }
@@ -1138,7 +1100,7 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
           SnackBar(content: Text(translations.taskDeleted(title: task.title))),
         );
 
-        Navigator.pop(context);
+        Navigator.pop(context, TaskEditResult.deleted);
       }
     } catch (error) {
       debugPrint('Task deletion failed: $error');

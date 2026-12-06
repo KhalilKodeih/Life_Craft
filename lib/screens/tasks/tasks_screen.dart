@@ -16,6 +16,7 @@ import 'utils/task_sorter.dart';
 import 'widgets/add_task_button.dart';
 import 'widgets/add_task_sheet.dart';
 import 'widgets/task_filter_sheet.dart';
+import 'widgets/task_deletion.dart';
 import 'widgets/task_filters.dart';
 import 'widgets/task_search_field.dart';
 import 'widgets/tasks_header.dart';
@@ -25,10 +26,10 @@ class TasksPage extends StatefulWidget {
   const TasksPage({super.key});
 
   @override
-  State<TasksPage> createState() => _TasksPageState();
+  State<TasksPage> createState() => TasksPageState();
 }
 
-class _TasksPageState extends State<TasksPage> with WidgetsBindingObserver {
+class TasksPageState extends State<TasksPage> with WidgetsBindingObserver {
   // SCREEN-SPECIFIC DIMENSIONS
   static const double _stateVerticalPadding = 40;
   static const double _fabBottomClearance = 100;
@@ -70,6 +71,39 @@ class _TasksPageState extends State<TasksPage> with WidgetsBindingObserver {
   bool _isTaskSheetOpen = false;
 
   int _loadGeneration = 0;
+
+  Future<void> openReminderTask(String id) async {
+    Task? task;
+    try {
+      task = await _repository.getTaskById(id);
+    } catch (error) {
+      debugPrint('Failed to open reminder task $id: $error');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(Translations.of(context).tasks.taskLoadError)),
+        );
+      }
+      return;
+    }
+
+    if (!mounted) return;
+    if (task == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(Translations.of(context).tasks.reminderTaskMissing),
+        ),
+      );
+      return;
+    }
+
+    await _openTaskDetails(task);
+  }
+
+  Future<void> _openTaskDetails(Task task) => Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => TaskDetailsPage(task: task, onEdit: _showEditTaskSheet),
+    ),
+  );
 
   @override
   void initState() {
@@ -374,6 +408,16 @@ class _TasksPageState extends State<TasksPage> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _deleteTaskFromCard(Task task) async {
+    if (_isTaskSheetOpen || !_updatingTaskIds.add(task.id)) return;
+
+    try {
+      await deleteTaskFromCard(context, _repository, task);
+    } finally {
+      _updatingTaskIds.remove(task.id);
+    }
+  }
+
   // ==========================================
   // BUILD SCREEN
   // ==========================================
@@ -587,15 +631,10 @@ class _TasksPageState extends State<TasksPage> with WidgetsBindingObserver {
 
           // Toggle completion independently.
           onToggle: () => _toggleTask(task.id),
+          onEdit: () => _showEditTaskSheet(task),
+          onDelete: () => _deleteTaskFromCard(task),
 
-          onTap: () => Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (_) => TaskDetailsPage(
-                task: task,
-                onEdit: _showEditTaskSheet,
-              ),
-            ),
-          ),
+          onTap: () => _openTaskDetails(task),
         );
       }).toList(),
     );
@@ -640,10 +679,10 @@ class _TasksPageState extends State<TasksPage> with WidgetsBindingObserver {
   // OPEN EDIT TASK SHEET
   // ==========================================
 
-  Future<void> _showEditTaskSheet(Task task) async {
+  Future<TaskEditResult?> _showEditTaskSheet(Task task) async {
     // Prevent duplicate sheets and conflicting updates.
     if (_isTaskSheetOpen || _updatingTaskIds.contains(task.id)) {
-      return;
+      return null;
     }
 
     _isTaskSheetOpen = true;
@@ -654,13 +693,13 @@ class _TasksPageState extends State<TasksPage> with WidgetsBindingObserver {
       // Retrieve the latest task data before editing.
       final latestTask = await _repository.getTaskById(task.id);
 
-      if (!mounted) return;
+      if (!mounted) return null;
 
       if (latestTask == null) {
         throw StateError('Task not found.');
       }
 
-      await showModalBottomSheet<String>(
+      final result = await showModalBottomSheet<TaskEditResult>(
         context: context,
         isScrollControlled: true,
         backgroundColor: AppColors.transparent,
@@ -672,18 +711,20 @@ class _TasksPageState extends State<TasksPage> with WidgetsBindingObserver {
         builder: (_) => AddTaskSheet(task: latestTask),
       );
 
-      if (mounted) await _loadCategories();
+      if (mounted && result != TaskEditResult.deleted) await _loadCategories();
       // No manual task refresh is required.
       // The database stream handles updates and deletions.
+      return result;
     } catch (error) {
       debugPrint('Failed to open task editor: $error');
 
-      if (!mounted) return;
+      if (!mounted) return null;
 
       final translations = Translations.of(context).tasks;
 
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(translations.taskLoadError)));
+      return null;
     } finally {
       _isTaskSheetOpen = false;
     }

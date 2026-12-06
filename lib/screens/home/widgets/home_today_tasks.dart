@@ -12,12 +12,16 @@ class HomeTodayTasks extends StatelessWidget {
     required this.tasks,
     required this.onViewAll,
     required this.onToggle,
+    required this.onTaskEdit,
+    required this.onTaskDelete,
     this.onTaskTap,
   });
 
   final List<Task> tasks;
   final VoidCallback onViewAll;
   final ValueChanged<String> onToggle;
+  final ValueChanged<Task> onTaskEdit;
+  final ValueChanged<Task> onTaskDelete;
   final ValueChanged<Task>? onTaskTap;
 
   @override
@@ -128,7 +132,10 @@ class HomeTodayTasks extends StatelessWidget {
               // Toggle task completion independently.
               onToggle: () => onToggle(task.id),
 
-              // Open the task editor when tapping the card.
+              onEdit: () => onTaskEdit(task),
+              onDelete: () => onTaskDelete(task),
+
+              // Open the task details when tapping the card.
               onTap: onTaskTap == null ? null : () => onTaskTap!(task),
             ),
           ),

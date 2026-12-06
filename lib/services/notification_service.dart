@@ -11,8 +11,24 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../database/repositories/document_repository.dart';
+import '../database/repositories/growth_repository.dart';
 import '../database/repositories/task_repository.dart';
 import '../i18n/strings.g.dart';
+import '../screens/growth/models/growth_data.dart';
+import '../screens/tasks/models/task_model.dart';
+
+enum _ReminderKind { task, document, growth }
+
+typedef _Reminder = ({
+  String key,
+  String title,
+  String body,
+  tz.TZDateTime date,
+  _ReminderKind kind,
+  int? earlyDeadline,
+  DateTimeComponents? repeat,
+  String? repeatSignature,
+});
 
 class NotificationService {
   NotificationService._();
@@ -22,9 +38,32 @@ class NotificationService {
   Future<void> _queue = Future.value();
   static const _prefix = 'lifecraft-reminder:';
   static const _leadTime = Duration(minutes: 15);
+  ValueChanged<String>? _notificationTapHandler;
+  String? _pendingNotificationPayload;
   late RegExp _passportName;
   Map<String, int> _scheduledEarlyReminders = {};
   File? _earlyRemindersFile;
+
+  void setNotificationTapHandler(ValueChanged<String>? handler) {
+    _notificationTapHandler = handler;
+    final payload = _pendingNotificationPayload;
+    if (handler != null && payload != null) {
+      _pendingNotificationPayload = null;
+      handler(payload);
+    }
+  }
+
+  void _handleNotificationTap(NotificationResponse response) {
+    final payload = response.payload;
+    if (payload == null) return;
+
+    final handler = _notificationTapHandler;
+    if (handler == null) {
+      _pendingNotificationPayload = payload;
+    } else {
+      handler(payload);
+    }
+  }
 
   Future<void> initialize() async {
     if (kIsWeb ||
@@ -47,7 +86,13 @@ class NotificationService {
             requestSoundPermission: false,
           ),
         ),
+        onDidReceiveNotificationResponse: _handleNotificationTap,
       );
+      final launchDetails = await _plugin.getNotificationAppLaunchDetails();
+      if (launchDetails?.didNotificationLaunchApp == true) {
+        final payload = launchDetails?.notificationResponse?.payload;
+        if (payload != null) _pendingNotificationPayload = payload;
+      }
       await _loadEarlyReminders();
 
       final english = await AppLocale.en.build();
@@ -161,17 +206,7 @@ class NotificationService {
     final now = tz.TZDateTime.now(tz.local);
     final timeFormat = DateFormat.jm(locale.languageCode);
     final earlyReminders = <String, int>{};
-    final reminders =
-        <
-          ({
-            String key,
-            String title,
-            String body,
-            tz.TZDateTime date,
-            bool document,
-            int? earlyDeadline,
-          })
-        >[];
+    final reminders = <_Reminder>[];
     for (final task in tasks) {
       if (task.isCompleted) continue;
       final due = task.dueDate.toLocal();
@@ -228,8 +263,10 @@ class NotificationService {
         title: task.title,
         body: body,
         date: date,
-        document: false,
+        kind: _ReminderKind.task,
         earlyDeadline: notifyEarly ? deadlineMillis : null,
+        repeat: null,
+        repeatSignature: null,
       ));
     }
     final expiryDateFormat = DateFormat.yMMMd(locale.languageCode);
@@ -269,11 +306,14 @@ class NotificationService {
             _ => documentMessages.expiry(expiry: formattedExpiry),
           },
           date: date,
-          document: true,
+          kind: _ReminderKind.document,
           earlyDeadline: null,
+          repeat: null,
+          repeatSignature: null,
         ));
       }
     }
+    reminders.addAll(await _growthReminders(now, tasks, locale));
     reminders.sort((a, b) {
       final order = a.date.compareTo(b.date);
       return order == 0 ? a.key.compareTo(b.key) : order;
@@ -298,7 +338,8 @@ class NotificationService {
       final old = previous[item.key];
       final earlyDeadline = item.earlyDeadline;
       final payload =
-          '$_prefix${item.key}|${item.date.millisecondsSinceEpoch}|$exact';
+          '$_prefix${item.key}|'
+          '${item.repeatSignature ?? item.date.millisecondsSinceEpoch}|$exact';
       if (old?.payload == payload &&
           old?.title == item.title &&
           old?.body == item.body) {
@@ -319,12 +360,21 @@ class NotificationService {
         }
         otherIds.add(id);
       }
+      final (channelId, channelName) = switch (item.kind) {
+        _ReminderKind.task => ('task_reminders', messages.tasks.channelName),
+        _ReminderKind.document => (
+          'document_reminders',
+          messages.documents.channelName,
+        ),
+        _ReminderKind.growth => (
+          'growth_reminders',
+          messages.growth.channelName,
+        ),
+      };
       final details = NotificationDetails(
         android: AndroidNotificationDetails(
-          item.document ? 'document_reminders' : 'task_reminders',
-          item.document
-              ? messages.documents.channelName
-              : messages.tasks.channelName,
+          channelId,
+          channelName,
           importance: Importance.high,
           priority: Priority.high,
           visibility: NotificationVisibility.private,
@@ -342,6 +392,7 @@ class NotificationService {
               ? AndroidScheduleMode.exactAllowWhileIdle
               : AndroidScheduleMode.inexactAllowWhileIdle,
           payload: payload,
+          matchDateTimeComponents: item.repeat,
         );
         if (earlyDeadline != null) earlyReminders[item.key] = earlyDeadline;
         debugPrint('Scheduled ${item.key} at ${item.date}');
@@ -353,6 +404,128 @@ class NotificationService {
       }
     }
     await _saveEarlyReminders(earlyReminders);
+  }
+
+  Future<List<_Reminder>> _growthReminders(
+    tz.TZDateTime now,
+    List<Task> tasks,
+    AppLocale locale,
+  ) async {
+    final repository = GrowthRepository.instance;
+    final growth = await repository.load();
+    final messages = locale.translations.notifications.growth;
+    final reminders = <_Reminder>[];
+
+    for (final habit in growth.habits) {
+      final minutes = habit.reminderMinutes;
+      final schedule = habit.scheduleOn(growthDayKey(now));
+      if (minutes == null || habit.archivedFrom != null || schedule == null) {
+        continue;
+      }
+      if (schedule == HabitSchedule.daily) {
+        reminders.add(
+          _growthReminder(
+            now,
+            'habit:${habit.id}',
+            habit.title,
+            messages.habit,
+            minutes,
+          ),
+        );
+      } else {
+        for (var day = DateTime.monday; day <= DateTime.friday; day++) {
+          reminders.add(
+            _growthReminder(
+              now,
+              'habit:${habit.id}',
+              habit.title,
+              messages.habit,
+              minutes,
+              weekday: day,
+            ),
+          );
+        }
+      }
+    }
+
+    final targets = growth.targets.where(
+      (target) => target.reminderMinutes != null,
+    );
+    if (targets.isEmpty) return reminders;
+
+    final archived = await repository.archivedTaskIds();
+    final currentIds = tasks.map((task) => task.id).toSet();
+    final completedIds = {
+      ...archived.difference(currentIds),
+      for (final task in tasks)
+        if (task.isCompleted) task.id,
+    };
+    final countFormat = NumberFormat.decimalPattern(locale.languageCode);
+
+    for (final target in targets) {
+      final completed = target.effectiveCompleted(completedIds);
+      if (completed >= target.target) continue;
+
+      final done = countFormat.format(completed);
+      final total = countFormat.format(target.target);
+      final body = switch (target.type) {
+        GrowthTargetType.goal => messages.goal(done: done, target: total),
+        GrowthTargetType.skill => messages.skill(done: done, target: total),
+      };
+
+      reminders.add(
+        _growthReminder(
+          now,
+          '${target.type.name}:${target.id}',
+          target.title,
+          body,
+          target.reminderMinutes!,
+        ),
+      );
+    }
+    return reminders;
+  }
+
+  _Reminder _growthReminder(
+    tz.TZDateTime now,
+    String key,
+    String title,
+    String body,
+    int minutes, {
+    int? weekday,
+  }) {
+    final hour = minutes ~/ 60;
+    final minute = minutes % 60;
+    for (var offset = 0; ; offset++) {
+      final day = DateTime.utc(now.year, now.month, now.day + offset);
+      if (weekday != null && day.weekday != weekday) continue;
+      final date = tz.TZDateTime(
+        now.location,
+        day.year,
+        day.month,
+        day.day,
+        hour,
+        minute,
+      );
+      // Keep the intended wall time if the first candidate falls in a DST gap.
+      if (date.hour != hour || date.minute != minute || !date.isAfter(now)) {
+        continue;
+      }
+      final recurrence = weekday?.toString() ?? 'daily';
+      return (
+        key: 'growth:$key:$recurrence',
+        title: title,
+        body: body,
+        date: date,
+        kind: _ReminderKind.growth,
+        earlyDeadline: null,
+        repeat: weekday == null
+            ? DateTimeComponents.time
+            : DateTimeComponents.dayOfWeekAndTime,
+        // A recurring alarm should stay registered after its first occurrence.
+        repeatSignature: '${now.location.name}:$minutes:$recurrence',
+      );
+    }
   }
 
   tz.TZDateTime _documentReminderDate(DateTime expiry, int months) {

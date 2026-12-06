@@ -36,6 +36,9 @@
   },
 
   "growth": {
+    "reminder": "Reminder",
+    "reminderOff": "Off",
+    "removeReminder": "Turn off reminder",
     "logProgress": "Log progress",
     "logPractice": "Log practice",
     "undoProgress": "Undo one manual entry",
@@ -98,6 +101,7 @@
     "deleteTitle": "Delete this entry?",
     "deleteMessage": "“$name” will be removed.",
     "loadFailed": "Growth data could not be loaded.",
+    "reminderItemMissing": "This growth item no longer exists.",
     "saveFailed": "Your change could not be saved.",
     "retry": "Retry",
     "quote": "Small steps, repeated often, build lasting habits."
@@ -119,6 +123,7 @@
     "noMatchingTasks": "No matching tasks",
     "noMatchingTasksDescription": "Try changing your filters or search.",
     "taskLoadError": "Unable to load tasks. Please try again.",
+    "reminderTaskMissing": "This task no longer exists.",
     "taskUpdateError": "Unable to update task. Please try again.",
     "retry": "Retry",
     "pastDateError": "The due date cannot be in the past.",
@@ -439,6 +444,12 @@
   },
 
   "notifications": {
+    "growth": {
+      "channelName": "Growth reminders",
+      "habit": "Time to check in on your habit.",
+      "goal": "Goal progress: $done of $target complete.",
+      "skill": "Practice progress: $done of $target sessions complete."
+    },
     "passportNamePattern": "\\\\bpassports?\\\\b",
     "tasks": {
       "channelName": "Task reminders",

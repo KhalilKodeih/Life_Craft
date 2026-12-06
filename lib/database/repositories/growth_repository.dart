@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:tostore/tostore.dart';
 
 import '../../screens/growth/models/growth_data.dart';
+import '../../services/notification_service.dart';
 import '../app_database.dart';
 
 class GrowthRepository {
@@ -22,15 +23,46 @@ class GrowthRepository {
     final row = await _read();
     if (row == null) return const GrowthData();
 
-    return GrowthData.fromJson(
-      jsonDecode(row['payload'] as String) as Map<String, dynamic>,
-    );
+    final json = jsonDecode(row['payload'] as String) as Map<String, dynamic>;
+    final growth = GrowthData.fromJson(json);
+    if (!_hasMissingItemIds(json)) return growth;
+
+    final migration = _pendingWrite.then((_) async {
+      final latestRow = await _read();
+      if (latestRow == null) {
+        await _writeRecord(AppDatabase.instance, _id, growth.toJson());
+        return growth;
+      }
+
+      final latestJson =
+          jsonDecode(latestRow['payload'] as String) as Map<String, dynamic>;
+      final latestGrowth = GrowthData.fromJson(latestJson);
+      if (_hasMissingItemIds(latestJson)) {
+        await _writeRecord(AppDatabase.instance, _id, latestGrowth.toJson());
+      }
+      return latestGrowth;
+    });
+    _pendingWrite = migration.then<void>((_) {}, onError: (Object _) {});
+    return migration;
+  }
+
+  bool _hasMissingItemIds(Map<String, dynamic> json) {
+    for (final section in ['habits', 'targets']) {
+      final items = json[section] as List<dynamic>;
+      if (items.any((item) {
+        final id = (item as Map<String, dynamic>)['id'];
+        return id is! String || id.isEmpty;
+      })) {
+        return true;
+      }
+    }
+    return false;
   }
 
   Future<void> save(GrowthData data) {
     final write = _pendingWrite.then((_) => _write(data));
     _pendingWrite = write.then<void>((_) {}, onError: (Object _) {});
-    return write;
+    return write.then((_) => NotificationService.instance.refresh());
   }
 
   Future<Set<String>> archivedTaskIds() =>

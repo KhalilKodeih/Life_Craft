@@ -4,14 +4,15 @@ import 'package:flutter/material.dart';
 
 import '../../database/repositories/task_repository.dart';
 import '../../i18n/strings.g.dart';
+import '../../services/notification_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/theme_controller.dart';
 
 import '../tasks/models/task_model.dart';
-import '../tasks/task_details_screen.dart';
 import '../tasks/utils/task_sorter.dart';
 import '../tasks/widgets/add_task_sheet.dart';
+import '../tasks/widgets/task_deletion.dart';
 
 import 'widgets/home_quick_actions.dart';
 import 'widgets/theme_switcher.dart';
@@ -22,11 +23,13 @@ class HomePage extends StatefulWidget {
   const HomePage({
     super.key,
     required this.onNavigate,
+    required this.onOpenTaskId,
     required this.themeController,
     this.userName,
   });
 
   final ValueChanged<int> onNavigate;
+  final ValueChanged<String> onOpenTaskId;
   final ThemeController themeController;
   final String? userName;
 
@@ -206,6 +209,16 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _deleteTaskFromCard(Task task) async {
+    if (_isTaskSheetOpen || !_updatingTaskIds.add(task.id)) return;
+
+    try {
+      await deleteTaskFromCard(context, _repository, task);
+    } finally {
+      _updatingTaskIds.remove(task.id);
+    }
+  }
+
   // ==========================================
   // BUILD HOME SCREEN
   // ==========================================
@@ -280,6 +293,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
                       onSelected: (locale) async {
                         await LocaleSettings.setLocale(locale);
+                        await NotificationService.instance.refresh();
                       },
 
                       itemBuilder: (context) => const [
@@ -372,14 +386,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   _toggleTask(id);
                 },
 
-                onTaskTap: (task) => Navigator.of(context).push<void>(
-                  MaterialPageRoute<void>(
-                    builder: (_) => TaskDetailsPage(
-                      task: task,
-                      onEdit: _showEditTaskSheet,
-                    ),
-                  ),
-                ),
+                onTaskEdit: _showEditTaskSheet,
+                onTaskDelete: _deleteTaskFromCard,
+                onTaskTap: (task) => widget.onOpenTaskId(task.id),
               ),
 
             const SizedBox(height: AppSpacing.xxl),
@@ -472,10 +481,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   // OPEN EDIT TASK SHEET
   // ==========================================
 
-  Future<void> _showEditTaskSheet(Task task) async {
+  Future<TaskEditResult?> _showEditTaskSheet(Task task) async {
     // Prevent duplicate sheets and conflicting updates.
     if (_isTaskSheetOpen || _updatingTaskIds.contains(task.id)) {
-      return;
+      return null;
     }
 
     _isTaskSheetOpen = true;
@@ -486,13 +495,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       // Retrieve the latest task from the database.
       final latestTask = await _repository.getTaskById(task.id);
 
-      if (!mounted) return;
+      if (!mounted) return null;
 
       if (latestTask == null) {
         throw StateError('Task not found.');
       }
 
-      await showModalBottomSheet<String>(
+      final result = await showModalBottomSheet<TaskEditResult>(
         context: context,
 
         isScrollControlled: true,
@@ -508,15 +517,17 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
       // No manual refresh is required.
       // The database stream updates the task list and daily progress automatically.
+      return result;
     } catch (error) {
       debugPrint('Home failed to open task editor: $error');
 
-      if (!mounted) return;
+      if (!mounted) return null;
 
       final translations = Translations.of(context).tasks;
 
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(translations.taskLoadError)));
+      return null;
     } finally {
       _isTaskSheetOpen = false;
     }

@@ -4,15 +4,21 @@ import '../models/task_model.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../theme/app_theme.dart';
 
+enum _TaskCardAction { edit, delete }
+
 class TaskCard extends StatelessWidget {
   final Task task;
   final VoidCallback onToggle;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
   final VoidCallback? onTap;
 
   const TaskCard({
     super.key,
     required this.task,
     required this.onToggle,
+    required this.onEdit,
+    required this.onDelete,
     this.onTap,
   });
 
@@ -252,7 +258,7 @@ class TaskCard extends StatelessWidget {
 
                     children: [
                       // ==========================================
-                      // PRIORITY, OVERDUE BADGE AND ARROW
+                      // PRIORITY, OVERDUE BADGE AND ACTIONS
                       // ==========================================
 
                       Row(
@@ -329,16 +335,55 @@ class TaskCard extends StatelessWidget {
                             ),
                           ),
 
-                          // RTL-compatible navigation arrow.
-                          if (onTap != null)
-                            Icon(
-                              Directionality.of(context) == TextDirection.rtl
-                                  ? Icons.chevron_left
-                                  : Icons.chevron_right,
-
+                          PopupMenuButton<_TaskCardAction>(
+                            tooltip: MaterialLocalizations.of(
+                              context,
+                            ).showMenuTooltip,
+                            icon: Icon(
+                              Icons.more_vert_rounded,
                               color: mutedText,
-                              size: 22,
                             ),
+                            onSelected: (action) {
+                              switch (action) {
+                                case _TaskCardAction.edit:
+                                  onEdit();
+                                  break;
+                                case _TaskCardAction.delete:
+                                  onDelete();
+                                  break;
+                              }
+                            },
+                            itemBuilder: (_) => [
+                              PopupMenuItem(
+                                value: _TaskCardAction.edit,
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.edit_outlined),
+                                    const SizedBox(width: AppSpacing.md),
+                                    Flexible(child: Text(translations.editTask)),
+                                  ],
+                                ),
+                              ),
+                              PopupMenuItem(
+                                value: _TaskCardAction.delete,
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.delete_outline_rounded,
+                                      color: colors.error,
+                                    ),
+                                    const SizedBox(width: AppSpacing.md),
+                                    Flexible(
+                                      child: Text(
+                                        translations.delete,
+                                        style: TextStyle(color: colors.error),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
                       ),
 

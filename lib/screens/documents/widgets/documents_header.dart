@@ -1,28 +1,19 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/app_theme.dart';
 import '../../../i18n/strings.g.dart';
+import '../../../theme/app_theme.dart';
 
 class DocumentsHeader extends StatelessWidget {
-  const DocumentsHeader({
-    super.key,
-    this.onNotificationsPressed,
-    this.onProfilePressed,
-  });
-
-  final VoidCallback? onNotificationsPressed;
-  final VoidCallback? onProfilePressed;
+  const DocumentsHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final semantic = AppSemanticColors.of(context);
     final translations = Translations.of(context);
 
     return Row(
       children: [
-        // APP LOGO
         Container(
           width: 44,
           height: 44,
@@ -32,10 +23,7 @@ class DocumentsHeader extends StatelessWidget {
           ),
           child: Icon(Icons.layers_rounded, color: colors.onPrimary, size: 26),
         ),
-
         const SizedBox(width: AppSpacing.md),
-
-        // APP NAME AND PAGE TITLE
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,32 +42,6 @@ class DocumentsHeader extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-        ),
-
-        // NOTIFICATIONS
-        IconButton(
-          onPressed: onNotificationsPressed,
-          icon: Icon(
-            Icons.notifications_none_rounded,
-            color: colors.onSurfaceVariant,
-          ),
-        ),
-
-        const SizedBox(width: AppSpacing.xs),
-
-        // PROFILE
-        Material(
-          color: semantic.avatarSurface,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onProfilePressed,
-            child: SizedBox(
-              width: 40,
-              height: 40,
-              child: Icon(Icons.person_outline_rounded, color: colors.primary),
-            ),
           ),
         ),
       ],

@@ -154,6 +154,15 @@ class Translations$growth$en {
 
 	// Translations
 
+	/// en: 'Reminder'
+	String get reminder => 'Reminder';
+
+	/// en: 'Off'
+	String get reminderOff => 'Off';
+
+	/// en: 'Turn off reminder'
+	String get removeReminder => 'Turn off reminder';
+
 	/// en: 'Log progress'
 	String get logProgress => 'Log progress';
 
@@ -340,6 +349,9 @@ class Translations$growth$en {
 	/// en: 'Growth data could not be loaded.'
 	String get loadFailed => 'Growth data could not be loaded.';
 
+	/// en: 'This growth item no longer exists.'
+	String get reminderItemMissing => 'This growth item no longer exists.';
+
 	/// en: 'Your change could not be saved.'
 	String get saveFailed => 'Your change could not be saved.';
 
@@ -402,6 +414,9 @@ class Translations$tasks$en {
 
 	/// en: 'Unable to load tasks. Please try again.'
 	String get taskLoadError => 'Unable to load tasks. Please try again.';
+
+	/// en: 'This task no longer exists.'
+	String get reminderTaskMissing => 'This task no longer exists.';
 
 	/// en: 'Unable to update task. Please try again.'
 	String get taskUpdateError => 'Unable to update task. Please try again.';
@@ -602,6 +617,7 @@ class Translations$notifications$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+	late final Translations$notifications$growth$en growth = Translations$notifications$growth$en._(_root);
 
 	/// en: '\\bpassports?\\b'
 	String get passportNamePattern => '\\bpassports?\\b';
@@ -1414,6 +1430,27 @@ class Translations$documents$errors$en {
 	String get generalError => 'Something went wrong. Please try again.';
 }
 
+// Path: notifications.growth
+class Translations$notifications$growth$en {
+	Translations$notifications$growth$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Growth reminders'
+	String get channelName => 'Growth reminders';
+
+	/// en: 'Time to check in on your habit.'
+	String get habit => 'Time to check in on your habit.';
+
+	/// en: 'Goal progress: $done of $target complete.'
+	String goal({required Object done, required Object target}) => 'Goal progress: ${done} of ${target} complete.';
+
+	/// en: 'Practice progress: $done of $target sessions complete.'
+	String skill({required Object done, required Object target}) => 'Practice progress: ${done} of ${target} sessions complete.';
+}
+
 // Path: notifications.tasks
 class Translations$notifications$tasks$en {
 	Translations$notifications$tasks$en._(this._root);
@@ -1501,6 +1538,9 @@ extension on Translations {
 			'theme.system' => 'System',
 			'theme.changeTheme' => 'Change theme',
 			'language.changeLanguage' => 'Change language',
+			'growth.reminder' => 'Reminder',
+			'growth.reminderOff' => 'Off',
+			'growth.removeReminder' => 'Turn off reminder',
 			'growth.logProgress' => 'Log progress',
 			'growth.logPractice' => 'Log practice',
 			'growth.undoProgress' => 'Undo one manual entry',
@@ -1563,6 +1603,7 @@ extension on Translations {
 			'growth.deleteTitle' => 'Delete this entry?',
 			'growth.deleteMessage' => ({required Object name}) => '“${name}” will be removed.',
 			'growth.loadFailed' => 'Growth data could not be loaded.',
+			'growth.reminderItemMissing' => 'This growth item no longer exists.',
 			'growth.saveFailed' => 'Your change could not be saved.',
 			'growth.retry' => 'Retry',
 			'growth.quote' => 'Small steps, repeated often, build lasting habits.',
@@ -1581,6 +1622,7 @@ extension on Translations {
 			'tasks.noMatchingTasks' => 'No matching tasks',
 			'tasks.noMatchingTasksDescription' => 'Try changing your filters or search.',
 			'tasks.taskLoadError' => 'Unable to load tasks. Please try again.',
+			'tasks.reminderTaskMissing' => 'This task no longer exists.',
 			'tasks.taskUpdateError' => 'Unable to update task. Please try again.',
 			'tasks.retry' => 'Retry',
 			'tasks.pastDateError' => 'The due date cannot be in the past.',
@@ -1839,6 +1881,10 @@ extension on Translations {
 			'documents.errors.saveUncertain' => 'Unable to confirm that the document was saved. Close this form and check your document list.',
 			'documents.errors.updateUncertain' => 'Unable to confirm that the document was updated. Please check your document list.',
 			'documents.errors.generalError' => 'Something went wrong. Please try again.',
+			'notifications.growth.channelName' => 'Growth reminders',
+			'notifications.growth.habit' => 'Time to check in on your habit.',
+			'notifications.growth.goal' => ({required Object done, required Object target}) => 'Goal progress: ${done} of ${target} complete.',
+			'notifications.growth.skill' => ({required Object done, required Object target}) => 'Practice progress: ${done} of ${target} sessions complete.',
 			'notifications.passportNamePattern' => '\\bpassports?\\b',
 			'notifications.tasks.channelName' => 'Task reminders',
 			'notifications.tasks.endOfDay' => 'Still on today’s list. Finish it tonight or move it to another day.',

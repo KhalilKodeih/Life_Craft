@@ -95,18 +95,47 @@ class TaskCategoryFilter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Translations.of(context).tasks;
-    return _FilterChips(
-      labels: {
-        'All': t.filters.all,
-        'Work': t.categories.work,
-        'Study': t.categories.study,
-        'health': t.categories.health,
-        'Personal': t.categories.personal,
-        'Other': t.categories.other,
-        for (final name in customCategories) name: name,
-      },
-      selected: selectedCategory,
-      onSelected: onSelected,
+    final colors = Theme.of(context).colorScheme;
+    final labels = {
+      'All': t.filters.all,
+      'Work': t.categories.work,
+      'Study': t.categories.study,
+      'health': t.categories.health,
+      'Personal': t.categories.personal,
+      'Other': t.categories.other,
+      for (final name in customCategories) name: name,
+    };
+    final options = {
+      ...labels,
+      if (!labels.containsKey(selectedCategory))
+        selectedCategory: selectedCategory,
+    };
+
+    return InputDecorator(
+      decoration: InputDecoration(
+        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadii.md),
+        ),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: selectedCategory,
+          isExpanded: true,
+          menuMaxHeight: 320,
+          icon: Icon(Icons.keyboard_arrow_down, color: colors.onSurfaceVariant),
+          items: [
+            for (final option in options.entries)
+              DropdownMenuItem(
+                value: option.key,
+                child: Text(option.value, overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: (value) {
+            if (value != null) onSelected(value);
+          },
+        ),
+      ),
     );
   }
 }

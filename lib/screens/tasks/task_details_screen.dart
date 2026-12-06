@@ -4,12 +4,13 @@ import '../../database/repositories/task_repository.dart';
 import '../../i18n/strings.g.dart';
 import '../../theme/app_theme.dart';
 import 'models/task_model.dart';
+import 'widgets/add_task_sheet.dart';
 
 class TaskDetailsPage extends StatefulWidget {
   const TaskDetailsPage({super.key, required this.task, required this.onEdit});
 
   final Task task;
-  final Future<void> Function(Task) onEdit;
+  final Future<TaskEditResult?> Function(Task) onEdit;
 
   @override
   State<TaskDetailsPage> createState() => _TaskDetailsPageState();
@@ -24,6 +25,15 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
     }
     return null;
   });
+
+  Future<void> _editTask(Task task) async {
+    final result = await widget.onEdit(task);
+    if (!mounted || result != TaskEditResult.deleted) return;
+
+    if (ModalRoute.of(context)?.isCurrent == true) {
+      Navigator.of(context).pop();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +103,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: FilledButton.icon(
-                  onPressed: () => widget.onEdit(task),
+                  onPressed: () => _editTask(task),
                   icon: const Icon(Icons.edit_outlined),
                   label: Text(t.editTask),
                 ),

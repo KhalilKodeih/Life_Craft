@@ -8,77 +8,50 @@ class TasksHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final translations = Translations.of(context);
 
-    // CENTRALIZED THEME
-    final colors = Theme.of(context).colorScheme;
-    final semantic = AppSemanticColors.of(context);
-
-    return Container(
+    return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xl,
+        horizontal: AppSpacing.lg,
         vertical: AppSpacing.md,
       ),
-
-      color: colors.surface,
-
       child: Row(
         children: [
-          // APPLICATION LOGO
           Container(
-            width: 40,
-            height: 40,
-
-            color: semantic.avatarSurface,
-
-            child: Center(
-              child: Text('img', style: TextStyle(color: colors.onSurface)),
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: colors.primary,
+              borderRadius: BorderRadius.circular(AppRadii.md),
+            ),
+            child: Icon(
+              Icons.layers_rounded,
+              color: colors.onPrimary,
+              size: 26,
             ),
           ),
-
           const SizedBox(width: AppSpacing.md),
-
-          // APPLICATION NAME AND PAGE TITLE
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-
               children: [
                 Text(
                   'LifeCraft',
-                  style: TextStyle(
-                    fontSize: 20,
+                  style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: colors.onSurface,
                   ),
                 ),
-
                 Text(
                   translations.navigation.tasks,
-                  style: TextStyle(
-                    fontSize: 13,
+                  style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
                 ),
               ],
             ),
-          ),
-
-          // NOTIFICATIONS
-          IconButton(
-            onPressed: () {},
-            icon: Icon(
-              Icons.notifications_none,
-              size: 27,
-              color: colors.onSurface,
-            ),
-          ),
-
-          // PROFILE AVATAR
-          CircleAvatar(
-            radius: 20,
-            backgroundColor: semantic.avatarSurface,
-            child: Icon(Icons.person, color: colors.onSurface),
           ),
         ],
       ),

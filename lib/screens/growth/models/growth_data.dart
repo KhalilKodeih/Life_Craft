@@ -12,19 +12,23 @@ String growthDayKey(DateTime day) => day.toIso8601String().substring(0, 10);
 enum HabitSchedule { daily, weekdays }
 
 class Habit {
-  const Habit({
+  Habit({
+    String? id,
     required this.title,
     required this.schedules,
     this.checkIns = const {},
     this.archivedFrom,
-  });
+    this.reminderMinutes,
+  }) : id = id == null || id.isEmpty ? _newGrowthItemId() : id;
 
+  final String id;
   final String title;
 
   /// Each schedule change applies from its effective date onward.
   final Map<String, HabitSchedule> schedules;
   final Set<String> checkIns;
   final String? archivedFrom;
+  final int? reminderMinutes;
 
   HabitSchedule? scheduleOn(String day) {
     String? latest;
@@ -49,14 +53,21 @@ class Habit {
     };
   }
 
-  Habit edit(String title, HabitSchedule schedule, String today) {
+  Habit edit(
+    String title,
+    HabitSchedule schedule,
+    String today, {
+    required int? reminderMinutes,
+  }) {
     return Habit(
+      id: id,
       title: title,
       schedules: {
         ...schedules,
         if (scheduleOn(today) != schedule) today: schedule,
       },
       checkIns: checkIns,
+      reminderMinutes: reminderMinutes,
     );
   }
 
@@ -67,17 +78,27 @@ class Habit {
     } else {
       dates.remove(day);
     }
-    return Habit(title: title, schedules: schedules, checkIns: dates);
+    return Habit(
+      id: id,
+      title: title,
+      schedules: schedules,
+      checkIns: dates,
+      archivedFrom: archivedFrom,
+      reminderMinutes: reminderMinutes,
+    );
   }
 
   Habit archive(String today) => Habit(
+    id: id,
     title: title,
     schedules: schedules,
     checkIns: checkIns,
     archivedFrom: today,
+    reminderMinutes: reminderMinutes,
   );
 
   factory Habit.fromJson(Map<String, dynamic> json) => Habit(
+    id: json['id'] as String?,
     title: json['title'] as String,
     schedules: (json['schedules'] as Map<String, dynamic>).map(
       (date, name) =>
@@ -85,34 +106,44 @@ class Habit {
     ),
     checkIns: (json['checkIns'] as List<dynamic>).cast<String>().toSet(),
     archivedFrom: json['archivedFrom'] as String?,
+    reminderMinutes: _readReminderMinutes(json['reminderMinutes']),
   );
 
   Map<String, dynamic> toJson() => {
+    'id': id,
     'title': title,
     'schedules': schedules.map(
       (date, schedule) => MapEntry(date, schedule.name),
     ),
     'checkIns': checkIns.toList(),
     'archivedFrom': archivedFrom,
+    'reminderMinutes': reminderMinutes,
   };
 }
+
+int? _readReminderMinutes(Object? value) =>
+    value is int && value >= 0 && value < 24 * 60 ? value : null;
 
 enum GrowthTargetType { goal, skill }
 
 class GrowthTarget {
-  const GrowthTarget({
+  GrowthTarget({
+    String? id,
     required this.title,
     required this.type,
     required this.target,
     required this.completed,
     this.taskIds = const {},
-  });
+    this.reminderMinutes,
+  }) : id = id == null || id.isEmpty ? _newGrowthItemId() : id;
 
+  final String id;
   final String title;
   final GrowthTargetType type;
   final int target;
   final int completed;
   final Set<String> taskIds;
+  final int? reminderMinutes;
 
   double get progress => completed / target;
 
@@ -123,28 +154,42 @@ class GrowthTarget {
       );
 
   GrowthTarget copyWith({int? completed, Set<String>? taskIds}) => GrowthTarget(
+    id: id,
     title: title,
     type: type,
     target: target,
     completed: completed ?? this.completed,
     taskIds: taskIds ?? this.taskIds,
+    reminderMinutes: reminderMinutes,
   );
 
   factory GrowthTarget.fromJson(Map<String, dynamic> json) => GrowthTarget(
+    id: json['id'] as String?,
     title: json['title'] as String,
     type: GrowthTargetType.values.byName(json['type'] as String),
     target: json['target'] as int,
     completed: json['completed'] as int,
     taskIds: (json['taskIds'] as List<dynamic>?)?.cast<String>().toSet() ?? {},
+    reminderMinutes: _readReminderMinutes(json['reminderMinutes']),
   );
 
   Map<String, dynamic> toJson() => {
+    'id': id,
     'title': title,
     'type': type.name,
     'target': target,
     'completed': completed,
     'taskIds': taskIds.toList(),
+    'reminderMinutes': reminderMinutes,
   };
+}
+
+String _newGrowthItemId() {
+  final random = math.Random.secure();
+  return List.generate(
+    16,
+    (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ).join();
 }
 
 class GrowthData {
